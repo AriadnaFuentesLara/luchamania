@@ -72,3 +72,13 @@ export const esquemaInscripcionEnLinea = camposMiembro
       ctx.addIssue({ code: 'custom', path: ['telefono'], message: 'Escriba un teléfono de 8 dígitos.' });
     }
   });
+
+  // Tienda: datos de quien compra. Se piden solo los necesarios para el cobro y para
+// avisarle cuando el pedido esté listo (Ley 8968: no pedir más datos de los que se usan).
+export const esquemaComprador = z.object({
+  nombre: z.string().trim().min(2, 'Mínimo 2 caracteres.').max(80, 'Máximo 80 caracteres.'),
+  apellidos: z.string().trim().min(2, 'Mínimo 2 caracteres.').max(120, 'Máximo 120 caracteres.'),
+  correo: z.email('Correo no válido.').trim().toLowerCase().max(120, 'Máximo 120 caracteres.'),
+  telefono: telefono.refine((t) => t !== null, 'Escriba un teléfono de 8 dígitos.'),
+  consentimientoDatos: z.literal(true, 'Se necesita el consentimiento para registrar los datos.'),
+});

@@ -38,6 +38,14 @@ enum DiaSemana {
   DOMINGO = "domingo"
 }
 
+enum EstadoPedido {
+  @@type("pg/text@1")
+  PENDIENTE = "pendiente"
+  PAGADO = "pagado"
+  ENTREGADO = "entregado"
+  CANCELADO = "cancelado"
+}
+
 model Disciplina {
   id            Int                        @id @default(autoincrement())
   nombre        String                     @unique
@@ -184,4 +192,56 @@ model Evento {
 
   @@index([publicado, fecha])
   @@map("evento")
+}
+
+model Producto {
+  id            Int                        @id @default(autoincrement())
+  nombre        String                     @unique
+  descripcion   String?
+  precio        Decimal
+  stock         Int                        @default(0)
+  imagen        Bytes?
+  imagenTipo    String?                    @map("imagen_tipo")
+  activo        Boolean                    @default(true)
+  creadoEn      TimestamptzString          @default(now()) @map("creado_en")
+  actualizadoEn temporal.updatedAtString() @map("actualizado_en")
+
+  @@check(expression: "char_length(trim(nombre)) BETWEEN 2 AND 80", name: "producto_nombre_largo")
+  @@check(expression: "precio > 0", name: "producto_precio_positivo")
+  @@check(expression: "stock >= 0", name: "producto_stock_no_negativo")
+  @@check(expression: "imagen_tipo IS NULL OR imagen_tipo IN ('image/jpeg', 'image/png', 'image/webp')", name: "producto_imagen_tipo")
+  @@map("producto")
+}
+
+model Pedido {
+  id                Int                        @id @default(autoincrement())
+  nombre            String
+  apellidos         String
+  correo            String
+  telefono          String
+  total             Decimal
+  estado            EstadoPedido               @default(PENDIENTE)
+  referenciaTilopay String                     @unique @map("referencia_tilopay")
+  creadoEn          TimestamptzString          @default(now()) @map("creado_en")
+  actualizadoEn     temporal.updatedAtString() @map("actualizado_en")
+
+  @@index([estado, creadoEn])
+  @@check(expression: "total > 0", name: "pedido_total_positivo")
+  @@map("pedido")
+}
+
+model DetallePedido {
+  id             Int      @id @default(autoincrement())
+  pedidoId       Int      @map("pedido_id")
+  pedido         Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  productoId     Int      @map("producto_id")
+  producto       Producto @relation(fields: [productoId], references: [id], onDelete: Restrict)
+  cantidad       Int
+  precioUnitario Decimal  @map("precio_unitario")
+
+  @@unique([pedidoId, productoId])
+  @@index([productoId])
+  @@check(expression: "cantidad > 0", name: "detalle_cantidad_positiva")
+  @@check(expression: "precio_unitario > 0", name: "detalle_precio_positivo")
+  @@map("detalle_pedido")
 }

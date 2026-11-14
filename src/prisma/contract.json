@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "detalle_pedido": {
+      "model": "DetallePedido",
+      "namespace": "public"
+    },
     "disciplina": {
       "model": "Disciplina",
       "namespace": "public"
@@ -30,6 +34,14 @@
     },
     "pago": {
       "model": "Pago",
+      "namespace": "public"
+    },
+    "pedido": {
+      "model": "Pedido",
+      "namespace": "public"
+    },
+    "producto": {
+      "model": "Producto",
       "namespace": "public"
     },
     "programa": {
@@ -112,6 +124,27 @@
               }
             ]
           },
+          "EstadoPedido": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "PENDIENTE",
+                "value": "pendiente"
+              },
+              {
+                "name": "PAGADO",
+                "value": "pagado"
+              },
+              {
+                "name": "ENTREGADO",
+                "value": "entregado"
+              },
+              {
+                "name": "CANCELADO",
+                "value": "cancelado"
+              }
+            ]
+          },
           "MetodoPago": {
             "codecId": "pg/text@1",
             "members": [
@@ -148,6 +181,100 @@
           }
         },
         "models": {
+          "DetallePedido": {
+            "fields": {
+              "cantidad": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "pedidoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "precioUnitario": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar"
+                }
+              },
+              "productoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "pedido": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "pedidoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Pedido",
+                  "namespace": "public"
+                }
+              },
+              "producto": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "productoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Producto",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "cantidad": {
+                  "column": "cantidad"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "pedidoId": {
+                  "column": "pedido_id"
+                },
+                "precioUnitario": {
+                  "column": "precio_unitario"
+                },
+                "productoId": {
+                  "column": "producto_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "detalle_pedido"
+            }
+          },
           "Disciplina": {
             "fields": {
               "activa": {
@@ -905,6 +1032,234 @@
               "table": "pago"
             }
           },
+          "Pedido": {
+            "fields": {
+              "actualizadoEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "apellidos": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "correo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "creadoEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "estado": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "EstadoPedido",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "nombre": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "referenciaTilopay": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "telefono": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "total": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "actualizadoEn": {
+                  "column": "actualizado_en"
+                },
+                "apellidos": {
+                  "column": "apellidos"
+                },
+                "correo": {
+                  "column": "correo"
+                },
+                "creadoEn": {
+                  "column": "creado_en"
+                },
+                "estado": {
+                  "column": "estado"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "nombre": {
+                  "column": "nombre"
+                },
+                "referenciaTilopay": {
+                  "column": "referencia_tilopay"
+                },
+                "telefono": {
+                  "column": "telefono"
+                },
+                "total": {
+                  "column": "total"
+                }
+              },
+              "namespaceId": "public",
+              "table": "pedido"
+            }
+          },
+          "Producto": {
+            "fields": {
+              "activo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "actualizadoEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "creadoEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "descripcion": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "imagen": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/bytea@1",
+                  "kind": "scalar"
+                }
+              },
+              "imagenTipo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "nombre": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "precio": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar"
+                }
+              },
+              "stock": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "activo": {
+                  "column": "activo"
+                },
+                "actualizadoEn": {
+                  "column": "actualizado_en"
+                },
+                "creadoEn": {
+                  "column": "creado_en"
+                },
+                "descripcion": {
+                  "column": "descripcion"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "imagen": {
+                  "column": "imagen"
+                },
+                "imagenTipo": {
+                  "column": "imagen_tipo"
+                },
+                "nombre": {
+                  "column": "nombre"
+                },
+                "precio": {
+                  "column": "precio"
+                },
+                "stock": {
+                  "column": "stock"
+                }
+              },
+              "namespaceId": "public",
+              "table": "producto"
+            }
+          },
           "Programa": {
             "fields": {
               "activo": {
@@ -1169,6 +1524,118 @@
       "public": {
         "entries": {
           "table": {
+            "detalle_pedido": {
+              "checks": [
+                {
+                  "expression": "cantidad > 0",
+                  "name": "detalle_cantidad_positiva_67dbd971",
+                  "prefix": "detalle_cantidad_positiva"
+                },
+                {
+                  "expression": "precio_unitario > 0",
+                  "name": "detalle_precio_positivo_e5ffb297",
+                  "prefix": "detalle_precio_positivo"
+                }
+              ],
+              "columns": {
+                "cantidad": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "pedido_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "precio_unitario": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false
+                },
+                "producto_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "pedido_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "detalle_pedido"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "pedido"
+                  }
+                },
+                {
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "producto_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "detalle_pedido"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "producto"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "pedido_id"
+                  ],
+                  "name": "detalle_pedido_pedido_id_idx_57130803",
+                  "prefix": "detalle_pedido_pedido_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "producto_id"
+                  ],
+                  "name": "detalle_pedido_producto_id_idx_52b7577c",
+                  "prefix": "detalle_pedido_producto_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "pedido_id",
+                    "producto_id"
+                  ]
+                }
+              ]
+            },
             "disciplina": {
               "checks": [
                 {
@@ -1905,6 +2372,220 @@
                 }
               ]
             },
+            "pedido": {
+              "checks": [
+                {
+                  "expression": "\"estado\" IN ('pendiente', 'pagado', 'entregado', 'cancelado')",
+                  "name": "pedido_estado_check_3ccea00c",
+                  "prefix": "pedido_estado_check"
+                },
+                {
+                  "expression": "total > 0",
+                  "name": "pedido_total_positivo_d7e9fd79",
+                  "prefix": "pedido_total_positivo"
+                }
+              ],
+              "columns": {
+                "actualizado_en": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false
+                },
+                "apellidos": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "correo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "creado_en": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "estado": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "pendiente"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "EstadoPedido",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "nombre": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "referencia_tilopay": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "telefono": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "total": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "estado",
+                    "creado_en"
+                  ],
+                  "name": "pedido_estado_creado_en_idx_8725533c",
+                  "prefix": "pedido_estado_creado_en_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "referencia_tilopay"
+                  ]
+                }
+              ]
+            },
+            "producto": {
+              "checks": [
+                {
+                  "expression": "imagen_tipo IS NULL OR imagen_tipo IN ('image/jpeg', 'image/png', 'image/webp')",
+                  "name": "producto_imagen_tipo_ddb28d1c",
+                  "prefix": "producto_imagen_tipo"
+                },
+                {
+                  "expression": "char_length(trim(nombre)) BETWEEN 2 AND 80",
+                  "name": "producto_nombre_largo_54bc5a24",
+                  "prefix": "producto_nombre_largo"
+                },
+                {
+                  "expression": "precio > 0",
+                  "name": "producto_precio_positivo_7b0786f2",
+                  "prefix": "producto_precio_positivo"
+                },
+                {
+                  "expression": "stock >= 0",
+                  "name": "producto_stock_no_negativo_fd296d5d",
+                  "prefix": "producto_stock_no_negativo"
+                }
+              ],
+              "columns": {
+                "activo": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "actualizado_en": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false
+                },
+                "creado_en": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "descripcion": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "imagen": {
+                  "codecId": "pg/bytea@1",
+                  "dataType": "pg/bytea",
+                  "nullable": true
+                },
+                "imagen_tipo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "nombre": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "precio": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false
+                },
+                "stock": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "nombre"
+                  ]
+                }
+              ]
+            },
             "programa": {
               "checks": [
                 {
@@ -2181,6 +2862,15 @@
                 "rechazado"
               ]
             },
+            "EstadoPedido": {
+              "kind": "valueSet",
+              "values": [
+                "pendiente",
+                "pagado",
+                "entregado",
+                "cancelado"
+              ]
+            },
             "MetodoPago": {
               "kind": "valueSet",
               "values": [
@@ -2203,10 +2893,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "9fed80131887d9c8bfd357dc8c5b0aab618366c44a09b98618549c17098c75fe"
+    "storageHash": "fc8c17ac89b0b60e28a309b43b610d2029a456f331336e18964a279c19cac526"
   },
   "execution": {
-    "executionHash": "9b586dd6f29f3be4eec5b543d455a3cfa873dd00dd1ef948bedf00931fb9380c",
+    "executionHash": "93826ca6def1f5ae53f73498ab8f1575bac672f93cadbfbd3174b23b3447d1d4",
     "mutations": {
       "defaults": [
         {
@@ -2265,6 +2955,36 @@
           },
           "ref": {
             "entry": "pago",
+            "field": "actualizado_en",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "pedido",
+            "field": "actualizado_en",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "producto",
             "field": "actualizado_en",
             "namespace": "public"
           }

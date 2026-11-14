@@ -1,0 +1,1309 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.disciplina",
+    "label": "Create table \"disciplina\"",
+    "summary": "Creates table \"disciplina\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "disciplina"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"disciplina\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"disciplina\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"disciplina\"",
+        "sql": "CREATE TABLE \"public\".\"disciplina\" (\n  \"activa\" bool DEFAULT true NOT NULL,\n  \"actualizado_en\" timestamptz NOT NULL,\n  \"creado_en\" timestamptz DEFAULT (now()) NOT NULL,\n  \"descripcion\" text,\n  \"id\" SERIAL NOT NULL,\n  \"nombre\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"disciplina_nombre_largo_54bc5a24\" CHECK (char_length(trim(nombre)) BETWEEN 2 AND 80)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"disciplina\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"disciplina\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.evento",
+    "label": "Create table \"evento\"",
+    "summary": "Creates table \"evento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "evento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"evento\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evento\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"evento\"",
+        "sql": "CREATE TABLE \"public\".\"evento\" (\n  \"actualizado_en\" timestamptz NOT NULL,\n  \"creado_en\" timestamptz DEFAULT (now()) NOT NULL,\n  \"descripcion\" text,\n  \"fecha\" timestamptz NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"lugar\" text NOT NULL,\n  \"publicado\" bool DEFAULT false NOT NULL,\n  \"titulo\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"evento\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evento\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.horario",
+    "label": "Create table \"horario\"",
+    "summary": "Creates table \"horario\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "horario"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"horario\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"horario\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"horario\"",
+        "sql": "CREATE TABLE \"public\".\"horario\" (\n  \"dia_semana\" text NOT NULL,\n  \"hora_fin\" time NOT NULL,\n  \"hora_inicio\" time NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"lugar\" text NOT NULL,\n  \"programa_id\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"horario_dia_semana_check_61991b05\" CHECK (\"dia_semana\" IN ('lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo')),\n  CONSTRAINT \"horario_horas_validas_5583434d\" CHECK (hora_inicio < hora_fin)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"horario\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"horario\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.inscripcion",
+    "label": "Create table \"inscripcion\"",
+    "summary": "Creates table \"inscripcion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "inscripcion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"inscripcion\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"inscripcion\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"inscripcion\"",
+        "sql": "CREATE TABLE \"public\".\"inscripcion\" (\n  \"activa\" bool DEFAULT true NOT NULL,\n  \"creado_en\" timestamptz DEFAULT (now()) NOT NULL,\n  \"fecha_inscripcion\" date DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"miembro_id\" int4 NOT NULL,\n  \"programa_id\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"inscripcion\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"inscripcion\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.membresia",
+    "label": "Create table \"membresia\"",
+    "summary": "Creates table \"membresia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "membresia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"membresia\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"membresia\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"membresia\"",
+        "sql": "CREATE TABLE \"public\".\"membresia\" (\n  \"estado\" text DEFAULT 'activa' NOT NULL,\n  \"fecha_inicio\" date NOT NULL,\n  \"fecha_vencimiento\" date NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"miembro_id\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"membresia_estado_check_5b541304\" CHECK (\"estado\" IN ('activa', 'vencida', 'suspendida')),\n  CONSTRAINT \"membresia_fechas_validas_d373dcf1\" CHECK (fecha_inicio <= fecha_vencimiento)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"membresia\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"membresia\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.miembro",
+    "label": "Create table \"miembro\"",
+    "summary": "Creates table \"miembro\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "miembro"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"miembro\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"miembro\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"miembro\"",
+        "sql": "CREATE TABLE \"public\".\"miembro\" (\n  \"activo\" bool DEFAULT true NOT NULL,\n  \"actualizado_en\" timestamptz NOT NULL,\n  \"apellidos\" text NOT NULL,\n  \"cedula\" text NOT NULL,\n  \"consentimiento_datos\" bool DEFAULT false NOT NULL,\n  \"correo\" text,\n  \"creado_en\" timestamptz DEFAULT (now()) NOT NULL,\n  \"encargado_nombre\" text,\n  \"encargado_telefono\" text,\n  \"fecha_nacimiento\" date NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"nombre\" text NOT NULL,\n  \"telefono\" text,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"miembro_consentimiento_obligatorio_72b1259f\" CHECK (consentimiento_datos),\n  CONSTRAINT \"miembro_fecha_nacimiento_valida_e00cfaa0\" CHECK (fecha_nacimiento >= DATE '1900-01-01')\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"miembro\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"miembro\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.pago",
+    "label": "Create table \"pago\"",
+    "summary": "Creates table \"pago\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "pago"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"pago\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pago\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"pago\"",
+        "sql": "CREATE TABLE \"public\".\"pago\" (\n  \"actualizado_en\" timestamptz NOT NULL,\n  \"creado_en\" timestamptz DEFAULT (now()) NOT NULL,\n  \"estado\" text DEFAULT 'pendiente' NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"inscripcion_id\" int4,\n  \"metodo_pago\" text NOT NULL,\n  \"miembro_id\" int4 NOT NULL,\n  \"monto\" numeric NOT NULL,\n  \"referencia_tilopay\" text,\n  \"registrado_por_id\" int4,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"pago_estado_check_e8e95cc0\" CHECK (\"estado\" IN ('pendiente', 'aprobado', 'rechazado')),\n  CONSTRAINT \"pago_metodo_pago_check_f9caab52\" CHECK (\"metodo_pago\" IN ('efectivo', 'tilopay', 'transferencia', 'sinpe')),\n  CONSTRAINT \"pago_monto_positivo_0793043f\" CHECK (monto > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"pago\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pago\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.programa",
+    "label": "Create table \"programa\"",
+    "summary": "Creates table \"programa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "programa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"programa\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"programa\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"programa\"",
+        "sql": "CREATE TABLE \"public\".\"programa\" (\n  \"activo\" bool DEFAULT true NOT NULL,\n  \"actualizado_en\" timestamptz NOT NULL,\n  \"creado_en\" timestamptz DEFAULT (now()) NOT NULL,\n  \"disciplina_id\" int4 NOT NULL,\n  \"edad_maxima\" int4,\n  \"edad_minima\" int4,\n  \"id\" SERIAL NOT NULL,\n  \"nombre\" text NOT NULL,\n  \"precio_mensual\" numeric NOT NULL,\n  \"publico_meta\" text,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"programa_edad_minima_valida_3a321640\" CHECK (edad_minima IS NULL OR edad_minima >= 0),\n  CONSTRAINT \"programa_precio_no_negativo_1060a409\" CHECK (precio_mensual >= 0),\n  CONSTRAINT \"programa_rango_edad_946a36ec\" CHECK (edad_minima IS NULL OR edad_maxima IS NULL OR edad_minima <= edad_maxima)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"programa\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"programa\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.usuario",
+    "label": "Create table \"usuario\"",
+    "summary": "Creates table \"usuario\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "usuario"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"usuario\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"usuario\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"usuario\"",
+        "sql": "CREATE TABLE \"public\".\"usuario\" (\n  \"activo\" bool DEFAULT true NOT NULL,\n  \"actualizado_en\" timestamptz NOT NULL,\n  \"bloqueado_hasta\" timestamptz,\n  \"contrasena_hash\" text NOT NULL,\n  \"correo\" text NOT NULL,\n  \"creado_en\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"intentos_fallidos\" int4 DEFAULT 0 NOT NULL,\n  \"nombre\" text NOT NULL,\n  \"rol\" text DEFAULT 'asistente' NOT NULL,\n  \"ultimo_acceso\" timestamptz,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"usuario_correo_formato_f505b5f9\" CHECK (correo LIKE '%_@_%._%'),\n  CONSTRAINT \"usuario_correo_minusculas_3989dcbd\" CHECK (correo = lower(correo)),\n  CONSTRAINT \"usuario_intentos_no_negativos_16403d41\" CHECK (intentos_fallidos >= 0),\n  CONSTRAINT \"usuario_rol_check_a2d6c90d\" CHECK (\"rol\" IN ('administrador', 'asistente'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"usuario\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"usuario\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.disciplina.disciplina_nombre_key",
+    "label": "Add unique constraint on \"disciplina\" (nombre)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "disciplina_nombre_key",
+        "table": "disciplina"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"disciplina_nombre_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "disciplina_nombre_key",
+          "public",
+          "\"public\".\"disciplina\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"disciplina_nombre_key\"",
+        "sql": "ALTER TABLE \"public\".\"disciplina\" ADD CONSTRAINT \"disciplina_nombre_key\" UNIQUE (\"nombre\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"disciplina_nombre_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "disciplina_nombre_key",
+          "public",
+          "\"public\".\"disciplina\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.inscripcion.inscripcion_miembro_id_programa_id_key",
+    "label": "Add unique constraint on \"inscripcion\" (miembro_id, programa_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "inscripcion_miembro_id_programa_id_key",
+        "table": "inscripcion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"inscripcion_miembro_id_programa_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "inscripcion_miembro_id_programa_id_key",
+          "public",
+          "\"public\".\"inscripcion\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"inscripcion_miembro_id_programa_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"inscripcion\" ADD CONSTRAINT \"inscripcion_miembro_id_programa_id_key\" UNIQUE (\"miembro_id\", \"programa_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"inscripcion_miembro_id_programa_id_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "inscripcion_miembro_id_programa_id_key",
+          "public",
+          "\"public\".\"inscripcion\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.miembro.miembro_cedula_key",
+    "label": "Add unique constraint on \"miembro\" (cedula)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "miembro_cedula_key",
+        "table": "miembro"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"miembro_cedula_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "miembro_cedula_key",
+          "public",
+          "\"public\".\"miembro\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"miembro_cedula_key\"",
+        "sql": "ALTER TABLE \"public\".\"miembro\" ADD CONSTRAINT \"miembro_cedula_key\" UNIQUE (\"cedula\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"miembro_cedula_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "miembro_cedula_key",
+          "public",
+          "\"public\".\"miembro\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.pago.pago_referencia_tilopay_key",
+    "label": "Add unique constraint on \"pago\" (referencia_tilopay)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "pago_referencia_tilopay_key",
+        "table": "pago"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"pago_referencia_tilopay_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pago_referencia_tilopay_key",
+          "public",
+          "\"public\".\"pago\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"pago_referencia_tilopay_key\"",
+        "sql": "ALTER TABLE \"public\".\"pago\" ADD CONSTRAINT \"pago_referencia_tilopay_key\" UNIQUE (\"referencia_tilopay\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"pago_referencia_tilopay_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pago_referencia_tilopay_key",
+          "public",
+          "\"public\".\"pago\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.programa.programa_disciplina_id_nombre_key",
+    "label": "Add unique constraint on \"programa\" (disciplina_id, nombre)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "programa_disciplina_id_nombre_key",
+        "table": "programa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"programa_disciplina_id_nombre_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "programa_disciplina_id_nombre_key",
+          "public",
+          "\"public\".\"programa\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"programa_disciplina_id_nombre_key\"",
+        "sql": "ALTER TABLE \"public\".\"programa\" ADD CONSTRAINT \"programa_disciplina_id_nombre_key\" UNIQUE (\"disciplina_id\", \"nombre\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"programa_disciplina_id_nombre_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "programa_disciplina_id_nombre_key",
+          "public",
+          "\"public\".\"programa\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.usuario.usuario_correo_key",
+    "label": "Add unique constraint on \"usuario\" (correo)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "usuario_correo_key",
+        "table": "usuario"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"usuario_correo_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "usuario_correo_key",
+          "public",
+          "\"public\".\"usuario\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"usuario_correo_key\"",
+        "sql": "ALTER TABLE \"public\".\"usuario\" ADD CONSTRAINT \"usuario_correo_key\" UNIQUE (\"correo\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"usuario_correo_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "usuario_correo_key",
+          "public",
+          "\"public\".\"usuario\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.evento.evento_publicado_fecha_idx_d57f8084",
+    "label": "Create index \"evento_publicado_fecha_idx_d57f8084\" on \"evento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "evento_publicado_fecha_idx_d57f8084",
+        "table": "evento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"evento_publicado_fecha_idx_d57f8084\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evento_publicado_fecha_idx_d57f8084\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"evento_publicado_fecha_idx_d57f8084\"",
+        "sql": "CREATE INDEX \"evento_publicado_fecha_idx_d57f8084\" ON \"public\".\"evento\" (\"publicado\", \"fecha\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"evento_publicado_fecha_idx_d57f8084\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evento_publicado_fecha_idx_d57f8084\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.horario.horario_programa_id_idx_38463b5f",
+    "label": "Create index \"horario_programa_id_idx_38463b5f\" on \"horario\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "horario_programa_id_idx_38463b5f",
+        "table": "horario"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"horario_programa_id_idx_38463b5f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"horario_programa_id_idx_38463b5f\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"horario_programa_id_idx_38463b5f\"",
+        "sql": "CREATE INDEX \"horario_programa_id_idx_38463b5f\" ON \"public\".\"horario\" (\"programa_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"horario_programa_id_idx_38463b5f\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"horario_programa_id_idx_38463b5f\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.inscripcion.inscripcion_miembro_id_idx_39fa868b",
+    "label": "Create index \"inscripcion_miembro_id_idx_39fa868b\" on \"inscripcion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "inscripcion_miembro_id_idx_39fa868b",
+        "table": "inscripcion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"inscripcion_miembro_id_idx_39fa868b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"inscripcion_miembro_id_idx_39fa868b\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"inscripcion_miembro_id_idx_39fa868b\"",
+        "sql": "CREATE INDEX \"inscripcion_miembro_id_idx_39fa868b\" ON \"public\".\"inscripcion\" (\"miembro_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"inscripcion_miembro_id_idx_39fa868b\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"inscripcion_miembro_id_idx_39fa868b\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.inscripcion.inscripcion_programa_id_idx_38463b5f",
+    "label": "Create index \"inscripcion_programa_id_idx_38463b5f\" on \"inscripcion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "inscripcion_programa_id_idx_38463b5f",
+        "table": "inscripcion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"inscripcion_programa_id_idx_38463b5f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"inscripcion_programa_id_idx_38463b5f\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"inscripcion_programa_id_idx_38463b5f\"",
+        "sql": "CREATE INDEX \"inscripcion_programa_id_idx_38463b5f\" ON \"public\".\"inscripcion\" (\"programa_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"inscripcion_programa_id_idx_38463b5f\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"inscripcion_programa_id_idx_38463b5f\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.membresia.membresia_miembro_id_idx_39fa868b",
+    "label": "Create index \"membresia_miembro_id_idx_39fa868b\" on \"membresia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "membresia_miembro_id_idx_39fa868b",
+        "table": "membresia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"membresia_miembro_id_idx_39fa868b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"membresia_miembro_id_idx_39fa868b\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"membresia_miembro_id_idx_39fa868b\"",
+        "sql": "CREATE INDEX \"membresia_miembro_id_idx_39fa868b\" ON \"public\".\"membresia\" (\"miembro_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"membresia_miembro_id_idx_39fa868b\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"membresia_miembro_id_idx_39fa868b\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.pago.pago_inscripcion_id_idx_ffac9b19",
+    "label": "Create index \"pago_inscripcion_id_idx_ffac9b19\" on \"pago\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "pago_inscripcion_id_idx_ffac9b19",
+        "table": "pago"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"pago_inscripcion_id_idx_ffac9b19\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pago_inscripcion_id_idx_ffac9b19\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"pago_inscripcion_id_idx_ffac9b19\"",
+        "sql": "CREATE INDEX \"pago_inscripcion_id_idx_ffac9b19\" ON \"public\".\"pago\" (\"inscripcion_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"pago_inscripcion_id_idx_ffac9b19\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pago_inscripcion_id_idx_ffac9b19\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.pago.pago_miembro_id_idx_39fa868b",
+    "label": "Create index \"pago_miembro_id_idx_39fa868b\" on \"pago\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "pago_miembro_id_idx_39fa868b",
+        "table": "pago"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"pago_miembro_id_idx_39fa868b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pago_miembro_id_idx_39fa868b\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"pago_miembro_id_idx_39fa868b\"",
+        "sql": "CREATE INDEX \"pago_miembro_id_idx_39fa868b\" ON \"public\".\"pago\" (\"miembro_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"pago_miembro_id_idx_39fa868b\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pago_miembro_id_idx_39fa868b\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.pago.pago_registrado_por_id_idx_e861bdc6",
+    "label": "Create index \"pago_registrado_por_id_idx_e861bdc6\" on \"pago\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "pago_registrado_por_id_idx_e861bdc6",
+        "table": "pago"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"pago_registrado_por_id_idx_e861bdc6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pago_registrado_por_id_idx_e861bdc6\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"pago_registrado_por_id_idx_e861bdc6\"",
+        "sql": "CREATE INDEX \"pago_registrado_por_id_idx_e861bdc6\" ON \"public\".\"pago\" (\"registrado_por_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"pago_registrado_por_id_idx_e861bdc6\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pago_registrado_por_id_idx_e861bdc6\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.programa.programa_disciplina_id_idx_f0eb3cd0",
+    "label": "Create index \"programa_disciplina_id_idx_f0eb3cd0\" on \"programa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "programa_disciplina_id_idx_f0eb3cd0",
+        "table": "programa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"programa_disciplina_id_idx_f0eb3cd0\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"programa_disciplina_id_idx_f0eb3cd0\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"programa_disciplina_id_idx_f0eb3cd0\"",
+        "sql": "CREATE INDEX \"programa_disciplina_id_idx_f0eb3cd0\" ON \"public\".\"programa\" (\"disciplina_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"programa_disciplina_id_idx_f0eb3cd0\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"programa_disciplina_id_idx_f0eb3cd0\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.horario.horario_programa_id_fkey",
+    "label": "Add foreign key \"horario_programa_id_fkey\" on \"horario\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "horario_programa_id_fkey",
+        "table": "horario"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"horario_programa_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "horario_programa_id_fkey",
+          "public",
+          "\"public\".\"horario\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"horario_programa_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"horario\"\nADD CONSTRAINT \"horario_programa_id_fkey\"\nFOREIGN KEY (\"programa_id\")\nREFERENCES \"public\".\"programa\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"horario_programa_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "horario_programa_id_fkey",
+          "public",
+          "\"public\".\"horario\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.inscripcion.inscripcion_miembro_id_fkey",
+    "label": "Add foreign key \"inscripcion_miembro_id_fkey\" on \"inscripcion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "inscripcion_miembro_id_fkey",
+        "table": "inscripcion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"inscripcion_miembro_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "inscripcion_miembro_id_fkey",
+          "public",
+          "\"public\".\"inscripcion\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"inscripcion_miembro_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"inscripcion\"\nADD CONSTRAINT \"inscripcion_miembro_id_fkey\"\nFOREIGN KEY (\"miembro_id\")\nREFERENCES \"public\".\"miembro\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"inscripcion_miembro_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "inscripcion_miembro_id_fkey",
+          "public",
+          "\"public\".\"inscripcion\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.inscripcion.inscripcion_programa_id_fkey",
+    "label": "Add foreign key \"inscripcion_programa_id_fkey\" on \"inscripcion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "inscripcion_programa_id_fkey",
+        "table": "inscripcion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"inscripcion_programa_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "inscripcion_programa_id_fkey",
+          "public",
+          "\"public\".\"inscripcion\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"inscripcion_programa_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"inscripcion\"\nADD CONSTRAINT \"inscripcion_programa_id_fkey\"\nFOREIGN KEY (\"programa_id\")\nREFERENCES \"public\".\"programa\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"inscripcion_programa_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "inscripcion_programa_id_fkey",
+          "public",
+          "\"public\".\"inscripcion\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.membresia.membresia_miembro_id_fkey",
+    "label": "Add foreign key \"membresia_miembro_id_fkey\" on \"membresia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "membresia_miembro_id_fkey",
+        "table": "membresia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"membresia_miembro_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "membresia_miembro_id_fkey",
+          "public",
+          "\"public\".\"membresia\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"membresia_miembro_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"membresia\"\nADD CONSTRAINT \"membresia_miembro_id_fkey\"\nFOREIGN KEY (\"miembro_id\")\nREFERENCES \"public\".\"miembro\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"membresia_miembro_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "membresia_miembro_id_fkey",
+          "public",
+          "\"public\".\"membresia\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.pago.pago_miembro_id_fkey",
+    "label": "Add foreign key \"pago_miembro_id_fkey\" on \"pago\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "pago_miembro_id_fkey",
+        "table": "pago"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"pago_miembro_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pago_miembro_id_fkey",
+          "public",
+          "\"public\".\"pago\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"pago_miembro_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"pago\"\nADD CONSTRAINT \"pago_miembro_id_fkey\"\nFOREIGN KEY (\"miembro_id\")\nREFERENCES \"public\".\"miembro\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"pago_miembro_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pago_miembro_id_fkey",
+          "public",
+          "\"public\".\"pago\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.pago.pago_inscripcion_id_fkey",
+    "label": "Add foreign key \"pago_inscripcion_id_fkey\" on \"pago\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "pago_inscripcion_id_fkey",
+        "table": "pago"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"pago_inscripcion_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pago_inscripcion_id_fkey",
+          "public",
+          "\"public\".\"pago\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"pago_inscripcion_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"pago\"\nADD CONSTRAINT \"pago_inscripcion_id_fkey\"\nFOREIGN KEY (\"inscripcion_id\")\nREFERENCES \"public\".\"inscripcion\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"pago_inscripcion_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pago_inscripcion_id_fkey",
+          "public",
+          "\"public\".\"pago\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.pago.pago_registrado_por_id_fkey",
+    "label": "Add foreign key \"pago_registrado_por_id_fkey\" on \"pago\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "pago_registrado_por_id_fkey",
+        "table": "pago"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"pago_registrado_por_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pago_registrado_por_id_fkey",
+          "public",
+          "\"public\".\"pago\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"pago_registrado_por_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"pago\"\nADD CONSTRAINT \"pago_registrado_por_id_fkey\"\nFOREIGN KEY (\"registrado_por_id\")\nREFERENCES \"public\".\"usuario\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"pago_registrado_por_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pago_registrado_por_id_fkey",
+          "public",
+          "\"public\".\"pago\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.programa.programa_disciplina_id_fkey",
+    "label": "Add foreign key \"programa_disciplina_id_fkey\" on \"programa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "programa_disciplina_id_fkey",
+        "table": "programa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"programa_disciplina_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "programa_disciplina_id_fkey",
+          "public",
+          "\"public\".\"programa\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"programa_disciplina_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"programa\"\nADD CONSTRAINT \"programa_disciplina_id_fkey\"\nFOREIGN KEY (\"disciplina_id\")\nREFERENCES \"public\".\"disciplina\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"programa_disciplina_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "programa_disciplina_id_fkey",
+          "public",
+          "\"public\".\"programa\""
+        ]
+      }
+    ]
+  }
+]

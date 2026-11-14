@@ -1,0 +1,446 @@
+[
+  {
+    "id": "table.detalle_pedido",
+    "label": "Create table \"detalle_pedido\"",
+    "summary": "Creates table \"detalle_pedido\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "detalle_pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"detalle_pedido\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"detalle_pedido\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"detalle_pedido\"",
+        "sql": "CREATE TABLE \"public\".\"detalle_pedido\" (\n  \"cantidad\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"pedido_id\" int4 NOT NULL,\n  \"precio_unitario\" numeric NOT NULL,\n  \"producto_id\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"detalle_cantidad_positiva_67dbd971\" CHECK (cantidad > 0),\n  CONSTRAINT \"detalle_precio_positivo_e5ffb297\" CHECK (precio_unitario > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"detalle_pedido\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"detalle_pedido\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.pedido",
+    "label": "Create table \"pedido\"",
+    "summary": "Creates table \"pedido\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"pedido\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pedido\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"pedido\"",
+        "sql": "CREATE TABLE \"public\".\"pedido\" (\n  \"actualizado_en\" timestamptz NOT NULL,\n  \"apellidos\" text NOT NULL,\n  \"correo\" text NOT NULL,\n  \"creado_en\" timestamptz DEFAULT (now()) NOT NULL,\n  \"estado\" text DEFAULT 'pendiente' NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"nombre\" text NOT NULL,\n  \"referencia_tilopay\" text NOT NULL,\n  \"telefono\" text NOT NULL,\n  \"total\" numeric NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"pedido_estado_check_3ccea00c\" CHECK (\"estado\" IN ('pendiente', 'pagado', 'entregado', 'cancelado')),\n  CONSTRAINT \"pedido_total_positivo_d7e9fd79\" CHECK (total > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"pedido\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pedido\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.producto",
+    "label": "Create table \"producto\"",
+    "summary": "Creates table \"producto\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "producto"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"producto\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"producto\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"producto\"",
+        "sql": "CREATE TABLE \"public\".\"producto\" (\n  \"activo\" bool DEFAULT true NOT NULL,\n  \"actualizado_en\" timestamptz NOT NULL,\n  \"creado_en\" timestamptz DEFAULT (now()) NOT NULL,\n  \"descripcion\" text,\n  \"id\" SERIAL NOT NULL,\n  \"imagen\" bytea,\n  \"imagen_tipo\" text,\n  \"nombre\" text NOT NULL,\n  \"precio\" numeric NOT NULL,\n  \"stock\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"producto_imagen_tipo_ddb28d1c\" CHECK (imagen_tipo IS NULL OR imagen_tipo IN ('image/jpeg', 'image/png', 'image/webp')),\n  CONSTRAINT \"producto_nombre_largo_54bc5a24\" CHECK (char_length(trim(nombre)) BETWEEN 2 AND 80),\n  CONSTRAINT \"producto_precio_positivo_7b0786f2\" CHECK (precio > 0),\n  CONSTRAINT \"producto_stock_no_negativo_fd296d5d\" CHECK (stock >= 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"producto\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"producto\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.detalle_pedido.detalle_pedido_pedido_id_producto_id_key",
+    "label": "Add unique constraint on \"detalle_pedido\" (pedido_id, producto_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "detalle_pedido_pedido_id_producto_id_key",
+        "table": "detalle_pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"detalle_pedido_pedido_id_producto_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "detalle_pedido_pedido_id_producto_id_key",
+          "public",
+          "\"public\".\"detalle_pedido\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"detalle_pedido_pedido_id_producto_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"detalle_pedido\" ADD CONSTRAINT \"detalle_pedido_pedido_id_producto_id_key\" UNIQUE (\"pedido_id\", \"producto_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"detalle_pedido_pedido_id_producto_id_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "detalle_pedido_pedido_id_producto_id_key",
+          "public",
+          "\"public\".\"detalle_pedido\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.pedido.pedido_referencia_tilopay_key",
+    "label": "Add unique constraint on \"pedido\" (referencia_tilopay)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "pedido_referencia_tilopay_key",
+        "table": "pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"pedido_referencia_tilopay_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pedido_referencia_tilopay_key",
+          "public",
+          "\"public\".\"pedido\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"pedido_referencia_tilopay_key\"",
+        "sql": "ALTER TABLE \"public\".\"pedido\" ADD CONSTRAINT \"pedido_referencia_tilopay_key\" UNIQUE (\"referencia_tilopay\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"pedido_referencia_tilopay_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pedido_referencia_tilopay_key",
+          "public",
+          "\"public\".\"pedido\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.producto.producto_nombre_key",
+    "label": "Add unique constraint on \"producto\" (nombre)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "producto_nombre_key",
+        "table": "producto"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"producto_nombre_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "producto_nombre_key",
+          "public",
+          "\"public\".\"producto\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"producto_nombre_key\"",
+        "sql": "ALTER TABLE \"public\".\"producto\" ADD CONSTRAINT \"producto_nombre_key\" UNIQUE (\"nombre\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"producto_nombre_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "producto_nombre_key",
+          "public",
+          "\"public\".\"producto\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.detalle_pedido.detalle_pedido_pedido_id_idx_57130803",
+    "label": "Create index \"detalle_pedido_pedido_id_idx_57130803\" on \"detalle_pedido\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "detalle_pedido_pedido_id_idx_57130803",
+        "table": "detalle_pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"detalle_pedido_pedido_id_idx_57130803\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"detalle_pedido_pedido_id_idx_57130803\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"detalle_pedido_pedido_id_idx_57130803\"",
+        "sql": "CREATE INDEX \"detalle_pedido_pedido_id_idx_57130803\" ON \"public\".\"detalle_pedido\" (\"pedido_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"detalle_pedido_pedido_id_idx_57130803\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"detalle_pedido_pedido_id_idx_57130803\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.detalle_pedido.detalle_pedido_producto_id_idx_52b7577c",
+    "label": "Create index \"detalle_pedido_producto_id_idx_52b7577c\" on \"detalle_pedido\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "detalle_pedido_producto_id_idx_52b7577c",
+        "table": "detalle_pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"detalle_pedido_producto_id_idx_52b7577c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"detalle_pedido_producto_id_idx_52b7577c\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"detalle_pedido_producto_id_idx_52b7577c\"",
+        "sql": "CREATE INDEX \"detalle_pedido_producto_id_idx_52b7577c\" ON \"public\".\"detalle_pedido\" (\"producto_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"detalle_pedido_producto_id_idx_52b7577c\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"detalle_pedido_producto_id_idx_52b7577c\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.pedido.pedido_estado_creado_en_idx_8725533c",
+    "label": "Create index \"pedido_estado_creado_en_idx_8725533c\" on \"pedido\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "pedido_estado_creado_en_idx_8725533c",
+        "table": "pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"pedido_estado_creado_en_idx_8725533c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pedido_estado_creado_en_idx_8725533c\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"pedido_estado_creado_en_idx_8725533c\"",
+        "sql": "CREATE INDEX \"pedido_estado_creado_en_idx_8725533c\" ON \"public\".\"pedido\" (\"estado\", \"creado_en\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"pedido_estado_creado_en_idx_8725533c\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pedido_estado_creado_en_idx_8725533c\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.detalle_pedido.detalle_pedido_pedido_id_fkey",
+    "label": "Add foreign key \"detalle_pedido_pedido_id_fkey\" on \"detalle_pedido\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "detalle_pedido_pedido_id_fkey",
+        "table": "detalle_pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"detalle_pedido_pedido_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "detalle_pedido_pedido_id_fkey",
+          "public",
+          "\"public\".\"detalle_pedido\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"detalle_pedido_pedido_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"detalle_pedido\"\nADD CONSTRAINT \"detalle_pedido_pedido_id_fkey\"\nFOREIGN KEY (\"pedido_id\")\nREFERENCES \"public\".\"pedido\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"detalle_pedido_pedido_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "detalle_pedido_pedido_id_fkey",
+          "public",
+          "\"public\".\"detalle_pedido\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.detalle_pedido.detalle_pedido_producto_id_fkey",
+    "label": "Add foreign key \"detalle_pedido_producto_id_fkey\" on \"detalle_pedido\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "detalle_pedido_producto_id_fkey",
+        "table": "detalle_pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"detalle_pedido_producto_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "detalle_pedido_producto_id_fkey",
+          "public",
+          "\"public\".\"detalle_pedido\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"detalle_pedido_producto_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"detalle_pedido\"\nADD CONSTRAINT \"detalle_pedido_producto_id_fkey\"\nFOREIGN KEY (\"producto_id\")\nREFERENCES \"public\".\"producto\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"detalle_pedido_producto_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "detalle_pedido_producto_id_fkey",
+          "public",
+          "\"public\".\"detalle_pedido\""
+        ]
+      }
+    ]
+  }
+]

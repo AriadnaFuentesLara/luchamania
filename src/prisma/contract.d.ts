@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'9fed80131887d9c8bfd357dc8c5b0aab618366c44a09b98618549c17098c75fe'>;
+  StorageHashBase<'fc8c17ac89b0b60e28a309b43b610d2029a456f331336e18964a279c19cac526'>;
 export type ExecutionHash =
-  ExecutionHashBase<'9b586dd6f29f3be4eec5b543d455a3cfa873dd00dd1ef948bedf00931fb9380c'>;
+  ExecutionHashBase<'93826ca6def1f5ae53f73498ab8f1575bac672f93cadbfbd3174b23b3447d1d4'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -234,6 +234,13 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
 
 export type FieldOutputTypes = {
   readonly public: {
+    readonly DetallePedido: {
+      readonly cantidad: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly pedidoId: CodecTypes['pg/int4@1']['output'];
+      readonly precioUnitario: CodecTypes['pg/numeric@1']['output'];
+      readonly productoId: CodecTypes['pg/int4@1']['output'];
+    };
     readonly Disciplina: {
       readonly activa: CodecTypes['pg/bool@1']['output'];
       readonly actualizadoEn: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -302,6 +309,30 @@ export type FieldOutputTypes = {
       readonly referenciaTilopay: CodecTypes['pg/text@1']['output'] | null;
       readonly registradoPorId: CodecTypes['pg/int4@1']['output'] | null;
     };
+    readonly Pedido: {
+      readonly actualizadoEn: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly apellidos: CodecTypes['pg/text@1']['output'];
+      readonly correo: CodecTypes['pg/text@1']['output'];
+      readonly creadoEn: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly estado: 'pendiente' | 'pagado' | 'entregado' | 'cancelado';
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly nombre: CodecTypes['pg/text@1']['output'];
+      readonly referenciaTilopay: CodecTypes['pg/text@1']['output'];
+      readonly telefono: CodecTypes['pg/text@1']['output'];
+      readonly total: CodecTypes['pg/numeric@1']['output'];
+    };
+    readonly Producto: {
+      readonly activo: CodecTypes['pg/bool@1']['output'];
+      readonly actualizadoEn: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly creadoEn: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly descripcion: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly imagen: CodecTypes['pg/bytea@1']['output'] | null;
+      readonly imagenTipo: CodecTypes['pg/text@1']['output'] | null;
+      readonly nombre: CodecTypes['pg/text@1']['output'];
+      readonly precio: CodecTypes['pg/numeric@1']['output'];
+      readonly stock: CodecTypes['pg/int4@1']['output'];
+    };
     readonly Programa: {
       readonly activo: CodecTypes['pg/bool@1']['output'];
       readonly actualizadoEn: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -331,6 +362,13 @@ export type FieldOutputTypes = {
 };
 export type FieldInputTypes = {
   readonly public: {
+    readonly DetallePedido: {
+      readonly cantidad: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly pedidoId: CodecTypes['pg/int4@1']['input'];
+      readonly precioUnitario: CodecTypes['pg/numeric@1']['input'];
+      readonly productoId: CodecTypes['pg/int4@1']['input'];
+    };
     readonly Disciplina: {
       readonly activa: CodecTypes['pg/bool@1']['input'];
       readonly actualizadoEn: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -399,6 +437,30 @@ export type FieldInputTypes = {
       readonly referenciaTilopay: CodecTypes['pg/text@1']['input'] | null;
       readonly registradoPorId: CodecTypes['pg/int4@1']['input'] | null;
     };
+    readonly Pedido: {
+      readonly actualizadoEn: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly apellidos: CodecTypes['pg/text@1']['input'];
+      readonly correo: CodecTypes['pg/text@1']['input'];
+      readonly creadoEn: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly estado: 'pendiente' | 'pagado' | 'entregado' | 'cancelado';
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly nombre: CodecTypes['pg/text@1']['input'];
+      readonly referenciaTilopay: CodecTypes['pg/text@1']['input'];
+      readonly telefono: CodecTypes['pg/text@1']['input'];
+      readonly total: CodecTypes['pg/numeric@1']['input'];
+    };
+    readonly Producto: {
+      readonly activo: CodecTypes['pg/bool@1']['input'];
+      readonly actualizadoEn: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly creadoEn: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly descripcion: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly imagen: CodecTypes['pg/bytea@1']['input'] | null;
+      readonly imagenTipo: CodecTypes['pg/text@1']['input'] | null;
+      readonly nombre: CodecTypes['pg/text@1']['input'];
+      readonly precio: CodecTypes['pg/numeric@1']['input'];
+      readonly stock: CodecTypes['pg/int4@1']['input'];
+    };
     readonly Programa: {
       readonly activo: CodecTypes['pg/bool@1']['input'];
       readonly actualizadoEn: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -428,6 +490,13 @@ export type FieldInputTypes = {
 };
 export type StorageColumnTypes = {
   readonly public: {
+    readonly detalle_pedido: {
+      readonly cantidad: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly pedido_id: CodecTypes['pg/int4@1']['output'];
+      readonly precio_unitario: CodecTypes['pg/numeric@1']['output'];
+      readonly producto_id: CodecTypes['pg/int4@1']['output'];
+    };
     readonly disciplina: {
       readonly activa: CodecTypes['pg/bool@1']['output'];
       readonly actualizado_en: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -497,6 +566,30 @@ export type StorageColumnTypes = {
       readonly referencia_tilopay: CodecTypes['pg/text@1']['output'] | null;
       readonly registrado_por_id: CodecTypes['pg/int4@1']['output'] | null;
     };
+    readonly pedido: {
+      readonly actualizado_en: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly apellidos: CodecTypes['pg/text@1']['output'];
+      readonly correo: CodecTypes['pg/text@1']['output'];
+      readonly creado_en: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly estado: 'pendiente' | 'pagado' | 'entregado' | 'cancelado';
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly nombre: CodecTypes['pg/text@1']['output'];
+      readonly referencia_tilopay: CodecTypes['pg/text@1']['output'];
+      readonly telefono: CodecTypes['pg/text@1']['output'];
+      readonly total: CodecTypes['pg/numeric@1']['output'];
+    };
+    readonly producto: {
+      readonly activo: CodecTypes['pg/bool@1']['output'];
+      readonly actualizado_en: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly creado_en: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly descripcion: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly imagen: CodecTypes['pg/bytea@1']['output'] | null;
+      readonly imagen_tipo: CodecTypes['pg/text@1']['output'] | null;
+      readonly nombre: CodecTypes['pg/text@1']['output'];
+      readonly precio: CodecTypes['pg/numeric@1']['output'];
+      readonly stock: CodecTypes['pg/int4@1']['output'];
+    };
     readonly programa: {
       readonly activo: CodecTypes['pg/bool@1']['output'];
       readonly actualizado_en: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -526,6 +619,13 @@ export type StorageColumnTypes = {
 };
 export type StorageColumnInputTypes = {
   readonly public: {
+    readonly detalle_pedido: {
+      readonly cantidad: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly pedido_id: CodecTypes['pg/int4@1']['input'];
+      readonly precio_unitario: CodecTypes['pg/numeric@1']['input'];
+      readonly producto_id: CodecTypes['pg/int4@1']['input'];
+    };
     readonly disciplina: {
       readonly activa: CodecTypes['pg/bool@1']['input'];
       readonly actualizado_en: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -595,6 +695,30 @@ export type StorageColumnInputTypes = {
       readonly referencia_tilopay: CodecTypes['pg/text@1']['input'] | null;
       readonly registrado_por_id: CodecTypes['pg/int4@1']['input'] | null;
     };
+    readonly pedido: {
+      readonly actualizado_en: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly apellidos: CodecTypes['pg/text@1']['input'];
+      readonly correo: CodecTypes['pg/text@1']['input'];
+      readonly creado_en: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly estado: 'pendiente' | 'pagado' | 'entregado' | 'cancelado';
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly nombre: CodecTypes['pg/text@1']['input'];
+      readonly referencia_tilopay: CodecTypes['pg/text@1']['input'];
+      readonly telefono: CodecTypes['pg/text@1']['input'];
+      readonly total: CodecTypes['pg/numeric@1']['input'];
+    };
+    readonly producto: {
+      readonly activo: CodecTypes['pg/bool@1']['input'];
+      readonly actualizado_en: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly creado_en: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly descripcion: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly imagen: CodecTypes['pg/bytea@1']['input'] | null;
+      readonly imagen_tipo: CodecTypes['pg/text@1']['input'] | null;
+      readonly nombre: CodecTypes['pg/text@1']['input'];
+      readonly precio: CodecTypes['pg/numeric@1']['input'];
+      readonly stock: CodecTypes['pg/int4@1']['input'];
+    };
     readonly programa: {
       readonly activo: CodecTypes['pg/bool@1']['input'];
       readonly actualizado_en: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -624,6 +748,16 @@ export type StorageColumnInputTypes = {
 };
 
 export namespace Models {
+  export type public_DetallePedido = {
+    cantidad: CodecTypes['pg/int4@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    pedidoId: CodecTypes['pg/int4@1']['output'];
+    precioUnitario: CodecTypes['pg/numeric@1']['output'];
+    productoId: CodecTypes['pg/int4@1']['output'];
+    pedido: public_Pedido;
+    producto: public_Producto;
+    readonly [RelationKeys]?: 'pedido' | 'producto';
+  };
   export type public_Disciplina = {
     activa: CodecTypes['pg/bool@1']['output'];
     actualizadoEn: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -706,6 +840,32 @@ export namespace Models {
     registradoPor: public_Usuario | null;
     readonly [RelationKeys]?: 'inscripcion' | 'miembro' | 'registradoPor';
   };
+  export type public_Pedido = {
+    actualizadoEn: CodecTypes['pg/timestamptz-string@1']['output'];
+    apellidos: CodecTypes['pg/text@1']['output'];
+    correo: CodecTypes['pg/text@1']['output'];
+    creadoEn: CodecTypes['pg/timestamptz-string@1']['output'];
+    estado: 'pendiente' | 'pagado' | 'entregado' | 'cancelado';
+    id: CodecTypes['pg/int4@1']['output'];
+    nombre: CodecTypes['pg/text@1']['output'];
+    referenciaTilopay: CodecTypes['pg/text@1']['output'];
+    telefono: CodecTypes['pg/text@1']['output'];
+    total: CodecTypes['pg/numeric@1']['output'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_Producto = {
+    activo: CodecTypes['pg/bool@1']['output'];
+    actualizadoEn: CodecTypes['pg/timestamptz-string@1']['output'];
+    creadoEn: CodecTypes['pg/timestamptz-string@1']['output'];
+    descripcion: CodecTypes['pg/text@1']['output'] | null;
+    id: CodecTypes['pg/int4@1']['output'];
+    imagen: CodecTypes['pg/bytea@1']['output'] | null;
+    imagenTipo: CodecTypes['pg/text@1']['output'] | null;
+    nombre: CodecTypes['pg/text@1']['output'];
+    precio: CodecTypes['pg/numeric@1']['output'];
+    stock: CodecTypes['pg/int4@1']['output'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Programa = {
     activo: CodecTypes['pg/bool@1']['output'];
     actualizadoEn: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -738,6 +898,7 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    DetallePedido: Models.public_DetallePedido;
     Disciplina: Models.public_Disciplina;
     Evento: Models.public_Evento;
     Horario: Models.public_Horario;
@@ -745,6 +906,8 @@ export declare const models: {
     Membresia: Models.public_Membresia;
     Miembro: Models.public_Miembro;
     Pago: Models.public_Pago;
+    Pedido: Models.public_Pedido;
+    Producto: Models.public_Producto;
     Programa: Models.public_Programa;
     Usuario: Models.public_Usuario;
   };
@@ -768,6 +931,86 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly detalle_pedido: {
+              columns: {
+                readonly cantidad: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly pedido_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly precio_unitario: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly producto_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['pedido_id', 'producto_id'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'detalle_pedido_pedido_id_idx_57130803';
+                  readonly prefix: 'detalle_pedido_pedido_id_idx';
+                  readonly columns: readonly ['pedido_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'detalle_pedido_producto_id_idx_52b7577c';
+                  readonly prefix: 'detalle_pedido_producto_id_idx';
+                  readonly columns: readonly ['producto_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'detalle_pedido';
+                    readonly columns: readonly ['pedido_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'pedido';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'detalle_pedido';
+                    readonly columns: readonly ['producto_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'producto';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly disciplina: {
               columns: {
                 readonly activa: {
@@ -1351,6 +1594,171 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly pedido: {
+              columns: {
+                readonly actualizado_en: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly apellidos: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly correo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly creado_en: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly estado: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'pendiente'>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly nombre: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly referencia_tilopay: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly telefono: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly total: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['referencia_tilopay'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'pedido_estado_creado_en_idx_8725533c';
+                  readonly prefix: 'pedido_estado_creado_en_idx';
+                  readonly columns: readonly ['estado', 'creado_en'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
+            readonly producto: {
+              columns: {
+                readonly activo: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly actualizado_en: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly creado_en: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly descripcion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly imagen: {
+                  readonly dataType: 'pg/bytea';
+                  readonly codecId: 'pg/bytea@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly imagen_tipo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly nombre: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly precio: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly stock: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['nombre'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly programa: {
               columns: {
                 readonly activo: {
@@ -1561,6 +1969,10 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['pendiente', 'aprobado', 'rechazado'];
             };
+            readonly EstadoPedido: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['pendiente', 'pagado', 'entregado', 'cancelado'];
+            };
             readonly MetodoPago: {
               readonly kind: 'valueSet';
               readonly values: readonly ['efectivo', 'tilopay', 'transferencia', 'sinpe'];
@@ -1580,6 +1992,10 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly detalle_pedido: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'DetallePedido';
+    };
     readonly disciplina: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Disciplina';
@@ -1593,6 +2009,8 @@ type ContractBase = Omit<
     readonly membresia: { readonly namespace: 'public' & NamespaceId; readonly model: 'Membresia' };
     readonly miembro: { readonly namespace: 'public' & NamespaceId; readonly model: 'Miembro' };
     readonly pago: { readonly namespace: 'public' & NamespaceId; readonly model: 'Pago' };
+    readonly pedido: { readonly namespace: 'public' & NamespaceId; readonly model: 'Pedido' };
+    readonly producto: { readonly namespace: 'public' & NamespaceId; readonly model: 'Producto' };
     readonly programa: { readonly namespace: 'public' & NamespaceId; readonly model: 'Programa' };
     readonly usuario: { readonly namespace: 'public' & NamespaceId; readonly model: 'Usuario' };
   };
@@ -1600,6 +2018,67 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly DetallePedido: {
+            readonly fields: {
+              readonly cantidad: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly pedidoId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly precioUnitario: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+              };
+              readonly productoId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly pedido: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Pedido';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['pedidoId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly producto: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Producto';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['productoId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'detalle_pedido';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly cantidad: { readonly column: 'cantidad' };
+                readonly id: { readonly column: 'id' };
+                readonly pedidoId: { readonly column: 'pedido_id' };
+                readonly precioUnitario: { readonly column: 'precio_unitario' };
+                readonly productoId: { readonly column: 'producto_id' };
+              };
+            };
+          };
           readonly Disciplina: {
             readonly fields: {
               readonly activa: {
@@ -2065,6 +2544,140 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Pedido: {
+            readonly fields: {
+              readonly actualizadoEn: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly apellidos: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly correo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly creadoEn: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly estado: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly nombre: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly referenciaTilopay: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly telefono: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly total: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'pedido';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly actualizadoEn: { readonly column: 'actualizado_en' };
+                readonly apellidos: { readonly column: 'apellidos' };
+                readonly correo: { readonly column: 'correo' };
+                readonly creadoEn: { readonly column: 'creado_en' };
+                readonly estado: { readonly column: 'estado' };
+                readonly id: { readonly column: 'id' };
+                readonly nombre: { readonly column: 'nombre' };
+                readonly referenciaTilopay: { readonly column: 'referencia_tilopay' };
+                readonly telefono: { readonly column: 'telefono' };
+                readonly total: { readonly column: 'total' };
+              };
+            };
+          };
+          readonly Producto: {
+            readonly fields: {
+              readonly activo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly actualizadoEn: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly creadoEn: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly descripcion: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly imagen: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bytea@1' };
+              };
+              readonly imagenTipo: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly nombre: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly precio: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+              };
+              readonly stock: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'producto';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly activo: { readonly column: 'activo' };
+                readonly actualizadoEn: { readonly column: 'actualizado_en' };
+                readonly creadoEn: { readonly column: 'creado_en' };
+                readonly descripcion: { readonly column: 'descripcion' };
+                readonly id: { readonly column: 'id' };
+                readonly imagen: { readonly column: 'imagen' };
+                readonly imagenTipo: { readonly column: 'imagen_tipo' };
+                readonly nombre: { readonly column: 'nombre' };
+                readonly precio: { readonly column: 'precio' };
+                readonly stock: { readonly column: 'stock' };
+              };
+            };
+          };
           readonly Programa: {
             readonly fields: {
               readonly activo: {
@@ -2253,6 +2866,15 @@ type ContractBase = Omit<
               { readonly name: 'RECHAZADO'; readonly value: 'rechazado' },
             ];
           };
+          readonly EstadoPedido: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PENDIENTE'; readonly value: 'pendiente' },
+              { readonly name: 'PAGADO'; readonly value: 'pagado' },
+              { readonly name: 'ENTREGADO'; readonly value: 'entregado' },
+              { readonly name: 'CANCELADO'; readonly value: 'cancelado' },
+            ];
+          };
           readonly MetodoPago: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -2337,6 +2959,24 @@ type ContractBase = Omit<
           readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'pago';
+            readonly field: 'actualizado_en';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'pedido';
+            readonly field: 'actualizado_en';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'producto';
             readonly field: 'actualizado_en';
             readonly namespace: 'public';
           };
