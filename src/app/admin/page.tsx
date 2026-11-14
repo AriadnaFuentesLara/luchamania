@@ -1,33 +1,7 @@
 
 import Link from "next/link";
 import { obtenerUsuarioActual } from "@/lib/auth/dal";
-
-const estadisticas = [
-  {
-    titulo: "Miembros activos",
-    valor: "128",
-    detalle: "Personas registradas",
-    icono: "01",
-  },
-  {
-    titulo: "Inscripciones",
-    valor: "24",
-    detalle: "En proceso de gestión",
-    icono: "02",
-  },
-  {
-    titulo: "Próximos eventos",
-    valor: "03",
-    detalle: "Actividades programadas",
-    icono: "03",
-  },
-  {
-    titulo: "Pagos pendientes",
-    valor: "12",
-    detalle: "Requieren revisión",
-    icono: "04",
-  },
-];
+import { db } from "@/prisma/db";
 
 const accesos = [
   {
@@ -63,6 +37,21 @@ export default async function AdminPage({
     }) {
   await obtenerUsuarioActual();
   const { error } = await searchParams;
+    // Las cuatro consultas se hacen al mismo tiempo.
+  const ahora = new Date().toISOString();
+  const [miembros, inscripciones, eventos, pagos] = await Promise.all([
+    db.orm.public.Miembro.where({ activo: true }).aggregate((a) => ({ total: a.count() })),
+    db.orm.public.Inscripcion.where({ activa: true }).aggregate((a) => ({ total: a.count() })),
+    db.orm.public.Evento.where((e) => e.fecha.gte(ahora)).aggregate((a) => ({ total: a.count() })),
+    db.orm.public.Pago.where({ estado: "pendiente" }).aggregate((a) => ({ total: a.count() })),
+  ]);
+
+  const estadisticas = [
+    { titulo: "Miembros activos", valor: miembros.total, detalle: "Personas registradas", icono: "01" },
+    { titulo: "Inscripciones", valor: inscripciones.total, detalle: "Inscripciones activas", icono: "02" },
+    { titulo: "Próximos eventos", valor: eventos.total, detalle: "Actividades programadas", icono: "03" },
+    { titulo: "Pagos pendientes", valor: pagos.total, detalle: "Requieren revisión", icono: "04" },
+  ];
   return (
     <div className="min-h-screen bg-[#f5f5f3] text-[#171717]">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-black/10 bg-white px-6 py-5 md:px-10">
@@ -127,7 +116,7 @@ export default async function AdminPage({
               <h2 className="mt-1 text-xl font-black">Estado del sistema</h2>
             </div>
             <p className="text-xs text-gray-500">
-              Datos ilustrativos para la presentación
+              Datos en tiempo real
             </p>
           </div>
 
