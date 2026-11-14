@@ -2,9 +2,11 @@ import Link from "next/link";
 import { and, or } from "@prisma/orm-postgres/orm-client";
 import { Encabezado } from "@/components/admin/Encabezado";
 import { obtenerUsuarioActual } from "@/lib/auth/dal";
-import { calcularEdad } from "@/lib/formato";
+import { calcularEdad, fechaCorta } from "@/lib/formato";
+import { estadoMembresia, ultimasMembresias } from "@/lib/membresias";
 import { db } from "@/prisma/db";
 import { cambiarEstadoMiembro } from "./acciones";
+import { COLOR_MEMBRESIA } from "./PanelMembresia";
 
 const POR_PAGINA = 20;
 const FILTROS = [
@@ -46,6 +48,9 @@ export default async function MiembrosPage({
       .all(),
     filtrados.aggregate((a) => ({ cantidad: a.count() })),
   ]);
+
+  // La membresía de los 20 miembros de esta página, en una sola consulta.
+  const membresias = await ultimasMembresias(miembros.map((m) => m.id));
 
   const paginas = Math.max(1, Math.ceil(total.cantidad / POR_PAGINA));
   const enlace = (cambios: Record<string, string | number>) => {
@@ -101,6 +106,8 @@ export default async function MiembrosPage({
               <th className="px-5 py-3">Cédula</th>
               <th className="px-5 py-3">Nombre</th>
               <th className="px-5 py-3">Teléfono</th>
+              <th className="px-5 py-3">Membresía</th>
+              <th className="px-5 py-3">Vence</th>
               <th className="px-5 py-3">Estado</th>
               <th className="px-5 py-3" />
             </tr>
@@ -108,40 +115,59 @@ export default async function MiembrosPage({
           <tbody className="divide-y divide-gray-100">
             {miembros.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-5 py-10 text-center text-gray-500">
+                <td colSpan={7} className="px-5 py-10 text-center text-gray-500">
                   No se encontraron miembros.
                 </td>
               </tr>
             )}
-            {miembros.map((m) => (
-              <tr key={m.id}>
-                <td className="px-5 py-3 tabular-nums">{m.cedula}</td>
-                <td className="px-5 py-3 font-bold">
-                  {m.nombre} {m.apellidos}
-                  {calcularEdad(m.fechaNacimiento) < 18 && (
-                    <span className="ml-2 rounded-full bg-black px-2.5 py-0.5 text-xs font-bold text-yellow-400">Menor</span>
-                  )}
-                </td>
-                <td className="px-5 py-3 tabular-nums">{m.telefono ?? m.encargadoTelefono ?? "—"}</td>
-                <td className="px-5 py-3">
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${m.activo ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-600"}`}>
-                    {m.activo ? "Activo" : "Inactivo"}
-                  </span>
-                </td>
-                <td className="px-5 py-3">
-                  <div className="flex justify-end gap-4 font-bold">
-                    <Link href={`/admin/miembros/${m.id}`} className="underline decoration-yellow-400 decoration-2 underline-offset-4">
-                      Editar
-                    </Link>
-                    <form action={cambiarEstadoMiembro.bind(null, m.id, !m.activo)}>
-                      <button type="submit" className={m.activo ? "text-red-700" : "text-green-700"}>
-                        {m.activo ? "Desactivar" : "Reactivar"}
-                      </button>
-                    </form>
-                  </div>
-                </td>
-              </tr>
-            ))}
+            {miembros.map((m) => {
+              const membresia = membresias.get(m.id);
+              const estadoM = estadoMembresia(membresia);
+              return (
+                <tr key={m.id}>
+                  <td className="px-5 py-3 tabular-nums">{m.cedula}</td>
+                  <td className="px-5 py-3 font-bold">
+                    {m.nombre} {m.apellidos}
+                    {calcularEdad(m.fechaNacimiento) < 18 && (
+                      <span className="ml-2 rounded-full bg-black px-2.5 py-0.5 text-xs font-bold text-yellow-400">Menor</span>
+                    )}
+                  </td>
+                  <td className="px-5 py-3 tabular-nums">{m.telefono ?? m.encargadoTelefono ?? "—"}</td>
+                  <td className="px-5 py-3">
+                    {estadoM ? (
+                      <span className={`rounded-full px-2.5 py-1 text-xs font-bold capitalize ${COLOR_MEMBRESIA[estadoM]}`}>
+                        {estadoM}
+                      </span>
+                    ) : (
+                      <span className="text-gray-400">Sin membresía</span>
+                    )}
+                  </td>
+                  <td className="px-5 py-3 tabular-nums">{membresia ? fechaCorta(membresia.fechaVencimiento) : "—"}</td>
+                  <td className="px-5 py-3">
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-xs font-bold ${m.activo ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-600"}`}
+                    >
+                      {m.activo ? "Activo" : "Inactivo"}
+                    </span>
+                  </td>
+                  <td className="px-5 py-3">
+                    <div className="flex justify-end gap-4 font-bold">
+                      <Link
+                        href={`/admin/miembros/${m.id}`}
+                        className="underline decoration-yellow-400 decoration-2 underline-offset-4"
+                      >
+                        Editar
+                      </Link>
+                      <form action={cambiarEstadoMiembro.bind(null, m.id, !m.activo)}>
+                        <button type="submit" className={m.activo ? "text-red-700" : "text-green-700"}>
+                          {m.activo ? "Desactivar" : "Reactivar"}
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

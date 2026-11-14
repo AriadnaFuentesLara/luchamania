@@ -55,3 +55,15 @@ export async function cambiarEstadoMiembro(id: number, activo: boolean) {
   await db.orm.public.Miembro.where({ id: idValido }).update({ activo: activo === true });
   revalidatePath('/admin/miembros');
 }
+
+// Suspender congela la membresía (por ejemplo, por lesión o falta de pago). Reactivar la devuelve.
+export async function cambiarSuspension(membresiaId: number, suspender: boolean) {
+  await obtenerUsuarioActual();
+  const idValido = leerId(membresiaId);
+  if (!idValido) return;
+  const membresia = await db.orm.public.Membresia.where({ id: idValido }).update({
+    estado: suspender === true ? 'suspendida' : 'activa',
+  });
+  if (membresia) revalidatePath(`/admin/miembros/${membresia.miembroId}`);
+  revalidatePath('/admin/miembros');
+}
