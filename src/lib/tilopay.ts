@@ -113,7 +113,11 @@ export async function consultarOrden(orden: string): Promise<ResultadoOrden | nu
     '/api/v1/consult',
     { orderNumber: orden },
   );
-  const transaccion = datos.response?.find((t) => t.orderNumber === orden);
+  // Tilopay le agrega adelante el código del comercio: "TPC033491-LT-..." en vez de "LT-...".
+  const coincide = (numero: string) => numero === orden || numero.endsWith(`-${orden}`);
+  const transacciones = (datos.response ?? []).filter((t) => coincide(t.orderNumber));
+  // Si la persona intentó varias veces en la misma orden, vale la aprobada.
+  const transaccion = transacciones.find((t) => String(t.code) === '1') ?? transacciones[0];
   if (!transaccion) return null;
   return {
     aprobado: String(transaccion.code) === '1',

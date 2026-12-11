@@ -52,7 +52,7 @@ export function FormularioCompra({ total, sinpe }: { total: number; sinpe: { num
         <legend className="mb-2 font-bold">Forma de pago</legend>
         <label className="flex items-center gap-3">
           <input type="radio" name="metodoPago" value="tilopay" defaultChecked={metodo === 'tilopay'} onChange={() => setMetodo('tilopay')} className="h-5 w-5 accent-yellow-400" />
-          Tarjeta (página segura de Tilopay)
+          Tarjeta
         </label>
         {sinpe && (
           <label className="flex items-center gap-3">
@@ -83,9 +83,6 @@ export function FormularioCompra({ total, sinpe }: { total: number; sinpe: { num
               onChange={revisarArchivo}
               className={claseEntrada}
             />
-          </Campo>
-          <Campo etiqueta="Número de comprobante" nombre="referenciaSinpe" error={error.referenciaSinpe} ayuda="Opcional. Ayuda a encontrar el pago más rápido">
-            <input id="referenciaSinpe" name="referenciaSinpe" inputMode="numeric" maxLength={30} defaultValue={valor('referenciaSinpe')} className={claseEntrada} />
           </Campo>
           <p className="text-xs text-suave">
             Su pedido queda pendiente hasta que el personal confirme que el dinero llegó. Después le avisamos para retirarlo.
@@ -120,10 +117,8 @@ export function FormularioCompra({ total, sinpe }: { total: number; sinpe: { num
           {pendiente ? 'Un momento...' : metodo === 'sinpe' ? 'Enviar comprobante →' : 'Pagar →'}
         </button>
       </div>
-      <p className="text-xs text-suave">
-        {metodo === 'sinpe'
-          ? 'El personal revisa que el SINPE haya llegado antes de preparar su pedido.'
-          : 'El pago con tarjeta se hace en la página segura de Tilopay.'}{' '}
+            <p className="text-xs text-suave">
+        {metodo === 'sinpe' && 'El personal revisa que el SINPE haya llegado antes de preparar su pedido. '}
         El pedido se retira en Luchamanía.
       </p>
     </form>
