@@ -5,7 +5,22 @@ import 'server-only';
 // Las credenciales salen del portal de Tilopay > Integraciones y van SOLO en el .env.
 // El modo prueba / producción se cambia en la cuenta de Tilopay, no en el código.
 
-const URL_BASE = process.env.TILOPAY_URL ?? 'https://app.tilopay.com';
+// En el servidor publicado SIEMPRE se usa la dirección oficial: aunque alguien agregara
+// TILOPAY_URL en Vercel, los cobros no se pueden desviar a otro servidor.
+// TILOPAY_URL solo sirve en tu computadora, para probar con un Tilopay simulado.
+const URL_OFICIAL = 'https://app.tilopay.com';
+const URL_BASE = process.env.NODE_ENV === 'production' ? URL_OFICIAL : (process.env.TILOPAY_URL ?? URL_OFICIAL);
+
+// Dirección a la que Tilopay devuelve a la persona. En el servidor publicado tiene que ser https,
+// para que el número de orden no viaje sin cifrar.
+function direccionDeRetorno(ruta: string) {
+  const sitio = process.env.APP_URL;
+  if (!sitio) throw new Error('Falta APP_URL en el .env');
+  if (process.env.NODE_ENV === 'production' && !sitio.startsWith('https://')) {
+    throw new Error('APP_URL tiene que empezar con https:// en el servidor publicado');
+  }
+  return `${sitio.replace(/\/+$/, '')}${ruta}`;
+}
 
 function credenciales() {
   const apiuser = process.env.TILOPAY_API_USER;
@@ -46,6 +61,8 @@ async function llamar<T>(ruta: string, cuerpo: Record<string, unknown>): Promise
     body: JSON.stringify({ key: credenciales().key, ...cuerpo }),
     signal: AbortSignal.timeout(15_000),
   });
+  // 401 = el token ya no sirve (por ejemplo, se cambiaron las credenciales): se pide otro la próxima vez.
+  if (respuesta.status === 401) tokenGuardado = undefined;
   if (!respuesta.ok) throw new Error(`Tilopay respondió ${respuesta.status} en ${ruta}.`);
   return (await respuesta.json()) as T;
 }
@@ -57,7 +74,7 @@ type DatosCobro = {
   apellidos: string;
   correo: string;
   telefono: string;
-  urlRetorno: string;
+  rutaRetorno: string; // por ejemplo '/tienda/retorno'
 };
 
 // Crea el cobro y devuelve la dirección de la página de pago de Tilopay.
@@ -67,7 +84,7 @@ export async function crearCobro(cobro: DatosCobro) {
     amount: Number(cobro.monto).toFixed(2),
     currency: 'CRC',
     orderNumber: cobro.orden,
-    redirect: cobro.urlRetorno,
+    redirect: direccionDeRetorno(cobro.rutaRetorno),
     capture: '1',
     subscription: '0',
     platform: 'api',

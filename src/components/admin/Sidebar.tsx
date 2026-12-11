@@ -25,6 +25,13 @@ const grupos: { titulo: string; enlaces: Enlace[] }[] = [
     ],
   },
   {
+    titulo: "TIENDA",
+    enlaces: [
+      { nombre: "Pedidos", ruta: "/admin/pedidos", icono: "◫" },
+      { nombre: "Productos", ruta: "/admin/productos", icono: "◧" },
+    ],
+  },
+  {
     titulo: "ADMINISTRACIÓN",
     enlaces: [
       { nombre: "Pagos", ruta: "/admin/pagos", icono: "₡" },

@@ -22,6 +22,7 @@ export default function Footer() {
             <li><Link href="/disciplinas" className="hover:text-white">Disciplinas y programas</Link></li>
             <li><Link href="/horarios" className="hover:text-white">Horarios y lugares</Link></li>
             <li><Link href="/inscripcion" className="hover:text-white">Inscripción en línea</Link></li>
+            <li><Link href="/tienda" className="hover:text-white">Tienda</Link></li>
           </ul>
         </nav>
       </div>

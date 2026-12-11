@@ -95,7 +95,7 @@ export async function inscribirEnLinea(_estado: EstadoFormulario, formData: Form
       apellidos: miembro.apellidos,
       correo: persona.correo,
       telefono: miembro.telefono ?? miembro.encargadoTelefono ?? '',
-      urlRetorno: `${process.env.APP_URL}/inscripcion/retorno`,
+      rutaRetorno: '/inscripcion/retorno',
     });
   } catch (error) {
     console.error(error);

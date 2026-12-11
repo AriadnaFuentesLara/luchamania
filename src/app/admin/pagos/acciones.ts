@@ -64,7 +64,7 @@ export async function registrarPago(_estado: EstadoFormulario, formData: FormDat
         apellidos: miembro.apellidos,
         correo: miembro.correo!,
         telefono: miembro.telefono ?? miembro.encargadoTelefono ?? '',
-        urlRetorno: `${process.env.APP_URL}/api/tilopay/retorno`,
+        rutaRetorno: '/api/tilopay/retorno',
       });
     } catch (error) {
       console.error(error);

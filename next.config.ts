@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  experimental: {
+    serverActions: {
+      // Las fotos de productos pesan hasta 1 MB; el formulario completo necesita un poco más.
+      bodySizeLimit: "2mb",
+    },
+  },
 };
 
 export default nextConfig;

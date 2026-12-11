@@ -113,7 +113,7 @@ export async function comprar(_estado: EstadoFormulario, formData: FormData): Pr
       apellidos,
       correo,
       telefono,
-      urlRetorno: `${process.env.APP_URL}/tienda/retorno`,
+      rutaRetorno: '/tienda/retorno',
     });
   } catch (error) {
     console.error(error);

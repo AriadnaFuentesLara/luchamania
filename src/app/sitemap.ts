@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { ruta: "/horarios", prioridad: 0.9, frecuencia: "monthly" },
     { ruta: "/eventos", prioridad: 0.8, frecuencia: "weekly" },
     { ruta: "/inscripcion", prioridad: 0.8, frecuencia: "monthly" },
+    { ruta: "/tienda", prioridad: 0.7, frecuencia: "weekly" },
     { ruta: "/historia", prioridad: 0.6, frecuencia: "yearly" },
   ] as const;
   return paginas.map((p) => ({

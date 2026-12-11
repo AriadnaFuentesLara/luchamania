@@ -9,6 +9,7 @@ const enlaces = [
   { nombre: "Disciplinas", ruta: "/disciplinas" },
   { nombre: "Horarios", ruta: "/horarios" },
   { nombre: "Eventos", ruta: "/eventos" },
+  { nombre: "Tienda", ruta: "/tienda" },
 ];
 
 export default function Navbar() {
