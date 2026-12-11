@@ -7,6 +7,7 @@ import { db } from '@/prisma/db';
 import { obtenerUsuarioActual } from '@/lib/auth/dal';
 import { esViolacionUnica } from '@/lib/errores-db';
 import { erroresDeValidacion, leerFormulario, leerId, type EstadoFormulario } from '@/lib/formularios';
+import { tipoDeImagen } from '@/lib/imagenes';
 
 const esquemaProducto = z.object({
   nombre: z.string().trim().min(2, 'Mínimo 2 caracteres.').max(80, 'Máximo 80 caracteres.'),
@@ -25,14 +26,6 @@ const PESO_MAXIMO = 1024 * 1024; // 1 MB
 
 // Revisa la foto por su CONTENIDO (los primeros bytes), no por el nombre ni por lo que dice
 // el navegador, que se pueden falsificar. Solo se aceptan JPG, PNG y WebP.
-function tipoDeImagen(bytes: Uint8Array) {
-  const empieza = (...firma: number[]) => firma.every((b, i) => bytes[i] === b);
-  if (empieza(0xff, 0xd8, 0xff)) return 'image/jpeg';
-  if (empieza(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return 'image/png';
-  // WebP: "RIFF" .... "WEBP"
-  if (empieza(0x52, 0x49, 0x46, 0x46) && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) return 'image/webp';
-  return null;
-}
 
 export async function guardarProducto(id: number | null, _estado: EstadoFormulario, formData: FormData): Promise<EstadoFormulario> {
   await obtenerUsuarioActual();

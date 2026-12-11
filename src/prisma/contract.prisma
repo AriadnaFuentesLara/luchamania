@@ -221,15 +221,21 @@ model Pedido {
   telefono          String
   total             Decimal
   estado            EstadoPedido               @default(PENDIENTE)
-  referenciaTilopay String                     @unique @map("referencia_tilopay")
+  metodoPago        MetodoPago                 @default(TILOPAY) @map("metodo_pago")
+  referenciaTilopay String?                    @unique @map("referencia_tilopay")
+  referenciaSinpe   String?                    @map("referencia_sinpe")
+  comprobante       Bytes?
+  comprobanteTipo   String?                    @map("comprobante_tipo")
   creadoEn          TimestamptzString          @default(now()) @map("creado_en")
   actualizadoEn     temporal.updatedAtString() @map("actualizado_en")
 
   @@index([estado, creadoEn])
   @@check(expression: "total > 0", name: "pedido_total_positivo")
+  @@check(expression: "metodo_pago IN ('tilopay', 'sinpe')", name: "pedido_metodo_tienda")
+  @@check(expression: "metodo_pago <> 'tilopay' OR referencia_tilopay IS NOT NULL", name: "pedido_tilopay_con_orden")
+  @@check(expression: "metodo_pago <> 'sinpe' OR (comprobante IS NOT NULL AND comprobante_tipo IN ('image/jpeg', 'image/png', 'image/webp'))", name: "pedido_sinpe_con_comprobante")
   @@map("pedido")
 }
-
 model DetallePedido {
   id             Int      @id @default(autoincrement())
   pedidoId       Int      @map("pedido_id")

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/prisma/db";
 import { colones } from "@/lib/formato";
-import { leerCarrito, MAXIMO_POR_PRODUCTO, urlImagen } from "@/lib/tienda";
+import { datosSinpe, leerCarrito, MAXIMO_POR_PRODUCTO, urlImagen } from "@/lib/tienda";
 import { cambiarCantidad } from "../acciones";
 import { FormularioCompra } from "./FormularioCompra";
 
@@ -86,7 +86,7 @@ export default async function CarritoPage() {
       </div>
 
       <div>
-        {lineas.length > 0 && conProblema.length === 0 && <FormularioCompra total={total} />}
+        {lineas.length > 0 && conProblema.length === 0 && <FormularioCompra total={total} sinpe={datosSinpe()} />}
         {conProblema.length > 0 && (
           <p className="rounded-2xl border-2 border-dashed border-red-300 p-8 text-center text-red-700">
             Corrija los productos marcados en rojo para poder pagar.

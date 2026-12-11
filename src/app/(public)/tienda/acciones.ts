@@ -7,7 +7,16 @@ import { db } from '@/prisma/db';
 import { esquemaComprador } from '@/lib/esquemas';
 import { erroresDeValidacion, leerFormulario, leerId, type EstadoFormulario } from '@/lib/formularios';
 import { permitirIntento } from '@/lib/limite';
-import { cancelarPedido, descontarStock, guardarCarrito, leerCarrito, MAXIMO_POR_PRODUCTO } from '@/lib/tienda';
+import { tipoDeImagen } from '@/lib/imagenes';
+import {
+  cancelarPedido,
+  datosSinpe,
+  descontarStock,
+  guardarCarrito,
+  leerCarrito,
+  MAXIMO_POR_PRODUCTO,
+  PESO_MAXIMO_COMPROBANTE,
+} from '@/lib/tienda';
 import { crearCobro } from '@/lib/tilopay';
 
 const cantidad = z.coerce.number().int().min(0).max(MAXIMO_POR_PRODUCTO);
@@ -43,7 +52,33 @@ export async function cambiarCantidad(productoId: number, formData: FormData) {
 
 class SinExistencias extends Error {}
 
-// "Pagar": crea el pedido, aparta las existencias y manda a la persona a Tilopay.
+// Lo que se guarda si la persona paga por SINPE Móvil directo.
+type PagoSinpe = { comprobante: Uint8Array; comprobanteTipo: string; referenciaSinpe: string | null };
+
+// Revisa el método de pago y, si es SINPE, el comprobante. Devuelve un error para el formulario o los datos.
+async function leerPago(formData: FormData): Promise<{ error: Record<string, string> } | { metodo: 'tilopay' } | { metodo: 'sinpe'; sinpe: PagoSinpe }> {
+  const metodo = formData.get('metodoPago');
+  if (metodo !== 'sinpe') return { metodo: 'tilopay' };
+  if (!datosSinpe()) return { error: { metodoPago: 'El pago por SINPE no está disponible. Elija tarjeta.' } };
+
+  const archivo = formData.get('comprobante');
+  if (!(archivo instanceof File) || archivo.size === 0) {
+    return { error: { comprobante: 'Adjunte la captura del SINPE.' } };
+  }
+  if (archivo.size > PESO_MAXIMO_COMPROBANTE) {
+    return { error: { comprobante: 'La captura pesa más de 2 MB. Recórtela o tómela de nuevo.' } };
+  }
+  const bytes = new Uint8Array(await archivo.arrayBuffer());
+  const tipo = tipoDeImagen(bytes);
+  if (!tipo) return { error: { comprobante: 'La captura tiene que ser una imagen JPG, PNG o WebP.' } };
+
+  // Número de comprobante opcional: solo dígitos, para que el personal lo busque en el banco.
+  const referencia = String(formData.get('referenciaSinpe') ?? '').replace(/\D/g, '').slice(0, 30);
+  return { metodo: 'sinpe', sinpe: { comprobante: bytes, comprobanteTipo: tipo, referenciaSinpe: referencia || null } };
+}
+
+// "Pagar": crea el pedido y aparta las existencias. Con tarjeta manda a la persona a Tilopay;
+// con SINPE guarda el comprobante y el pedido queda pendiente hasta que el personal confirme que llegó.
 export async function comprar(_estado: EstadoFormulario, formData: FormData): Promise<EstadoFormulario> {
   const valores = leerFormulario(formData);
 
@@ -58,6 +93,10 @@ export async function comprar(_estado: EstadoFormulario, formData: FormData): Pr
   if (!datos.success) return erroresDeValidacion(datos.error, valores);
   const { nombre, apellidos, correo } = datos.data;
   const telefono = datos.data.telefono ?? '';
+
+  const pago = await leerPago(formData);
+  // El archivo no se puede devolver al formulario: la persona lo vuelve a elegir.
+  if ('error' in pago) return { errores: pago.error, valores };
 
   const carrito = await leerCarrito();
   const ids = Object.keys(carrito).map(Number);
@@ -76,7 +115,7 @@ export async function comprar(_estado: EstadoFormulario, formData: FormData): Pr
   // Se suma en céntimos (enteros) para no tener errores de redondeo.
   const centimos = lineas.reduce((suma, l) => suma + Math.round(Number(l.precio) * 100) * l.cantidad, 0);
   const total = (centimos / 100).toFixed(2);
-  const orden = `LT-${Date.now().toString(36)}-${randomBytes(6).toString('hex')}`;
+  const orden = pago.metodo === 'tilopay' ? `LT-${Date.now().toString(36)}-${randomBytes(6).toString('hex')}` : null;
 
   // Se aparta el stock y se crea el pedido juntos. Si a un producto no le alcanza,
   // la transacción se deshace entera: no queda stock descontado ni pedido a medias.
@@ -86,7 +125,16 @@ export async function comprar(_estado: EstadoFormulario, formData: FormData): Pr
       for (const l of lineas) {
         if (!(await descontarStock(tx, l.id, l.cantidad))) throw new SinExistencias(l.nombre);
       }
-      const pedido = await tx.orm.public.Pedido.select('id').create({ nombre, apellidos, correo, telefono, total, referenciaTilopay: orden });
+      const pedido = await tx.orm.public.Pedido.select('id').create({
+        nombre,
+        apellidos,
+        correo,
+        telefono,
+        total,
+        metodoPago: pago.metodo,
+        referenciaTilopay: orden,
+        ...(pago.metodo === 'sinpe' ? pago.sinpe : {}),
+      });
       for (const l of lineas) {
         await tx.orm.public.DetallePedido.create({
           pedidoId: pedido.id,
@@ -102,6 +150,12 @@ export async function comprar(_estado: EstadoFormulario, formData: FormData): Pr
       return { error: `Ya no hay suficientes unidades de "${error.message}". Baje la cantidad en el carrito.`, valores };
     }
     throw error;
+  }
+
+  if (pago.metodo === 'sinpe' || !orden) {
+    // Listo: el pedido espera a que el personal revise que el SINPE llegó.
+    await guardarCarrito({});
+    redirect(`/tienda/resultado?estado=revision&pedido=${pedidoId}`);
   }
 
   let urlTilopay: string;

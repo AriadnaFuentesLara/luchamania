@@ -7,7 +7,7 @@ import { obtenerUsuarioActual } from '@/lib/auth/dal';
 import { leerId } from '@/lib/formularios';
 import { cancelarPedido, resolverPedidoTilopay } from '@/lib/tienda';
 
-// Las tres acciones las puede hacer cualquier persona del personal (administrador o asistente).
+// Todas estas acciones las puede hacer cualquier persona del personal (administrador o asistente).
 
 // Pregunta a Tilopay por un pedido pendiente (por ejemplo, si la persona cerró la ventana al pagar).
 export async function verificarPedido(id: number) {
@@ -15,7 +15,8 @@ export async function verificarPedido(id: number) {
   const idValido = leerId(id);
   if (!idValido) return;
   const pedido = await db.orm.public.Pedido.where({ id: idValido }).select('referenciaTilopay').first();
-  if (!pedido) return;
+  // Los pedidos por SINPE no tienen orden de Tilopay: se confirman o rechazan a mano (abajo).
+  if (!pedido?.referenciaTilopay) return;
 
   let resultado: string;
   try {
@@ -35,7 +36,8 @@ export async function cancelarPedidoPendiente(id: number) {
   const idValido = leerId(id);
   if (!idValido) return;
   const pedido = await db.orm.public.Pedido.where({ id: idValido }).select('referenciaTilopay').first();
-  if (!pedido) return;
+  // Los pedidos por SINPE no tienen orden de Tilopay: se confirman o rechazan a mano (abajo).
+  if (!pedido?.referenciaTilopay) return;
 
   let resultado: string;
   try {
@@ -60,4 +62,30 @@ export async function marcarEntregado(id: number) {
   await db.orm.public.Pedido.where({ id: idValido, estado: 'pagado' }).select('id').update({ estado: 'entregado' });
   revalidatePath('/admin/pedidos');
   redirect(`/admin/pedidos/${idValido}`);
+}
+
+// ─── SINPE Móvil directo ───────────────────────────────────────────────────
+// El personal revisa en la app del banco que el SINPE llegó, por el monto del pedido.
+
+// Sí llegó: el pedido pasa a pagado. Solo cambia pedidos de SINPE que sigan pendientes.
+export async function confirmarSinpe(id: number) {
+  await obtenerUsuarioActual();
+  const idValido = leerId(id);
+  if (!idValido) return;
+  const pedido = await db.orm.public.Pedido.where({ id: idValido, estado: 'pendiente', metodoPago: 'sinpe' })
+    .select('id')
+    .update({ estado: 'pagado' });
+  revalidatePath('/admin/pedidos');
+  redirect(`/admin/pedidos/${idValido}?sinpe=${pedido ? 'confirmado' : 'sin-cambios'}`);
+}
+
+// No llegó (o el monto no coincide): se cancela y las existencias vuelven a la tienda.
+export async function rechazarSinpe(id: number) {
+  await obtenerUsuarioActual();
+  const idValido = leerId(id);
+  if (!idValido) return;
+  const esSinpe = await db.orm.public.Pedido.where({ id: idValido, metodoPago: 'sinpe' }).select('id').first();
+  const cancelado = esSinpe ? await cancelarPedido(idValido) : false;
+  revalidatePath('/admin/pedidos');
+  redirect(`/admin/pedidos/${idValido}?sinpe=${cancelado ? 'rechazado' : 'sin-cambios'}`);
 }

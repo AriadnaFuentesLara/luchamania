@@ -3,8 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
-      // Las fotos de productos pesan hasta 1 MB; el formulario completo necesita un poco más.
-      bodySizeLimit: "2mb",
+   // Fotos de productos (1 MB) y capturas de SINPE (2 MB), mas el resto del formulario.
+      bodySizeLimit: "3mb",
     },
   },
 };

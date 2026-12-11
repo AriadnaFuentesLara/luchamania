@@ -20,20 +20,27 @@ const mensajes = {
     titulo: "Estamos confirmando su pago",
     texto: "Todavía no tenemos la confirmación de Tilopay. Si ya pagó, el personal lo verificará y le avisará.",
   },
+  revision: {
+    titulo: "Recibimos su comprobante",
+    texto: "Su pedido queda pendiente mientras el personal confirma que el SINPE llegó. Le avisaremos por teléfono cuando esté listo para retirar en Luchamanía.",
+  },
   desconocido: {
     titulo: "No encontramos ese pedido",
     texto: "Si cree que es un error, comuníquese con Luchamanía.",
   },
 };
 
-export default async function ResultadoCompraPage({ searchParams }: { searchParams: Promise<{ estado?: string }> }) {
-  const { estado } = await searchParams;
+export default async function ResultadoCompraPage({ searchParams }: { searchParams: Promise<{ estado?: string; pedido?: string }> }) {
+  const { estado, pedido } = await searchParams;
+  // Solo se muestra si es un número: nada de texto que venga en la dirección.
+  const numeroPedido = /^\d{1,9}$/.test(pedido ?? "") ? pedido : null;
   const clave = estado && estado in mensajes ? (estado as keyof typeof mensajes) : "desconocido";
   const mensaje = mensajes[clave];
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-20 text-center sm:px-6">
       <h1 className="font-display text-5xl font-bold uppercase">{mensaje.titulo}</h1>
+      {clave === "revision" && numeroPedido && <p className="mt-6 font-display text-3xl font-bold">Pedido #{numeroPedido}</p>}
       <p className="mt-6 text-lg text-suave">{mensaje.texto}</p>
       <div className="mt-10 flex flex-wrap justify-center gap-3">
         {clave === "cancelado" && (

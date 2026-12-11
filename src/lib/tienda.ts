@@ -139,3 +139,12 @@ export async function resolverPedidoTilopay(orden: string): Promise<EstadoPedido
 }
 
 export const ORDEN_TIENDA = /^LT-[a-z0-9]+-[a-f0-9]{12}$/;
+
+export function datosSinpe() {
+  const numero = (process.env.SINPE_NUMERO ?? '').replace(/\D/g, '');
+  const titular = process.env.SINPE_TITULAR?.trim();
+  if (!/^\d{8}$/.test(numero) || !titular) return null;
+  return { numero: `${numero.slice(0, 4)}-${numero.slice(4)}`, titular };
+}
+
+export const PESO_MAXIMO_COMPROBANTE = 2 * 1024 * 1024; // 2 MB

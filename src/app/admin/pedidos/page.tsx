@@ -20,7 +20,7 @@ export default async function PedidosPage({ searchParams }: { searchParams: Prom
 
   const [pedidos, total] = await Promise.all([
     filtrados
-      .select("id", "nombre", "apellidos", "telefono", "total", "estado", "creadoEn")
+      .select("id", "nombre", "apellidos", "telefono", "total", "estado", "metodoPago", "creadoEn")
       .orderBy([(p) => p.creadoEn.desc(), (p) => p.id.desc()])
       .limit(POR_PAGINA)
       .offset((pagina - 1) * POR_PAGINA)
@@ -54,6 +54,7 @@ export default async function PedidosPage({ searchParams }: { searchParams: Prom
               <th className="px-5 py-3">Cliente</th>
               <th className="px-5 py-3">Teléfono</th>
               <th className="px-5 py-3">Total</th>
+              <th className="px-5 py-3">Pago</th>
               <th className="px-5 py-3">Estado</th>
               <th className="px-5 py-3" />
             </tr>
@@ -61,7 +62,7 @@ export default async function PedidosPage({ searchParams }: { searchParams: Prom
           <tbody className="divide-y divide-gray-100">
             {pedidos.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-5 py-10 text-center text-gray-500">
+                <td colSpan={8} className="px-5 py-10 text-center text-gray-500">
                   No hay pedidos.
                 </td>
               </tr>
@@ -75,8 +76,13 @@ export default async function PedidosPage({ searchParams }: { searchParams: Prom
                 </td>
                 <td className="px-5 py-3 tabular-nums">{p.telefono}</td>
                 <td className="px-5 py-3 tabular-nums">{colones(p.total)}</td>
+                <td className="px-5 py-3">{p.metodoPago === "sinpe" ? "SINPE Móvil" : "Tarjeta"}</td>
                 <td className="px-5 py-3">
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${COLOR_ESTADO[p.estado]}`}>{NOMBRE_ESTADO[p.estado]}</span>
+                  {p.metodoPago === "sinpe" && p.estado === "pendiente" ? (
+                    <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">SINPE por confirmar</span>
+                  ) : (
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${COLOR_ESTADO[p.estado]}`}>{NOMBRE_ESTADO[p.estado]}</span>
+                  )}
                 </td>
                 <td className="px-5 py-3 text-right font-bold">
                   <Link href={`/admin/pedidos/${p.id}`} className="hover:underline">

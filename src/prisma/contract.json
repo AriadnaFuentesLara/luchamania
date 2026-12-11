@@ -1048,6 +1048,20 @@
                   "kind": "scalar"
                 }
               },
+              "comprobante": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/bytea@1",
+                  "kind": "scalar"
+                }
+              },
+              "comprobanteTipo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "correo": {
                 "nullable": false,
                 "type": {
@@ -1082,6 +1096,19 @@
                   "kind": "scalar"
                 }
               },
+              "metodoPago": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "MetodoPago",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
               "nombre": {
                 "nullable": false,
                 "type": {
@@ -1089,8 +1116,15 @@
                   "kind": "scalar"
                 }
               },
+              "referenciaSinpe": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "referenciaTilopay": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -1120,6 +1154,12 @@
                 "apellidos": {
                   "column": "apellidos"
                 },
+                "comprobante": {
+                  "column": "comprobante"
+                },
+                "comprobanteTipo": {
+                  "column": "comprobante_tipo"
+                },
                 "correo": {
                   "column": "correo"
                 },
@@ -1132,8 +1172,14 @@
                 "id": {
                   "column": "id"
                 },
+                "metodoPago": {
+                  "column": "metodo_pago"
+                },
                 "nombre": {
                   "column": "nombre"
+                },
+                "referenciaSinpe": {
+                  "column": "referencia_sinpe"
                 },
                 "referenciaTilopay": {
                   "column": "referencia_tilopay"
@@ -2380,6 +2426,26 @@
                   "prefix": "pedido_estado_check"
                 },
                 {
+                  "expression": "\"metodo_pago\" IN ('efectivo', 'tilopay', 'transferencia', 'sinpe')",
+                  "name": "pedido_metodo_pago_check_f9caab52",
+                  "prefix": "pedido_metodo_pago_check"
+                },
+                {
+                  "expression": "metodo_pago IN ('tilopay', 'sinpe')",
+                  "name": "pedido_metodo_tienda_91dfd196",
+                  "prefix": "pedido_metodo_tienda"
+                },
+                {
+                  "expression": "metodo_pago <> 'sinpe' OR (comprobante IS NOT NULL AND comprobante_tipo IN ('image/jpeg', 'image/png', 'image/webp'))",
+                  "name": "pedido_sinpe_con_comprobante_e8860d74",
+                  "prefix": "pedido_sinpe_con_comprobante"
+                },
+                {
+                  "expression": "metodo_pago <> 'tilopay' OR referencia_tilopay IS NOT NULL",
+                  "name": "pedido_tilopay_con_orden_008c8a51",
+                  "prefix": "pedido_tilopay_con_orden"
+                },
+                {
                   "expression": "total > 0",
                   "name": "pedido_total_positivo_d7e9fd79",
                   "prefix": "pedido_total_positivo"
@@ -2395,6 +2461,16 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "comprobante": {
+                  "codecId": "pg/bytea@1",
+                  "dataType": "pg/bytea",
+                  "nullable": true
+                },
+                "comprobante_tipo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "correo": {
                   "codecId": "pg/text@1",
@@ -2434,15 +2510,35 @@
                   },
                   "nullable": false
                 },
+                "metodo_pago": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "tilopay"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "MetodoPago",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
                 "nombre": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "referencia_sinpe": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "referencia_tilopay": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "telefono": {
                   "codecId": "pg/text@1",
@@ -2893,7 +2989,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "fc8c17ac89b0b60e28a309b43b610d2029a456f331336e18964a279c19cac526"
+    "storageHash": "d91ec62324beb34ef2c3f9f76ad666901aed6840af0423ec18ca054dc455bb91"
   },
   "execution": {
     "executionHash": "93826ca6def1f5ae53f73498ab8f1575bac672f93cadbfbd3174b23b3447d1d4",

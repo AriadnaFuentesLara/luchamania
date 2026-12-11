@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'fc8c17ac89b0b60e28a309b43b610d2029a456f331336e18964a279c19cac526'>;
+  StorageHashBase<'d91ec62324beb34ef2c3f9f76ad666901aed6840af0423ec18ca054dc455bb91'>;
 export type ExecutionHash =
   ExecutionHashBase<'93826ca6def1f5ae53f73498ab8f1575bac672f93cadbfbd3174b23b3447d1d4'>;
 export type ProfileHash =
@@ -312,12 +312,16 @@ export type FieldOutputTypes = {
     readonly Pedido: {
       readonly actualizadoEn: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly apellidos: CodecTypes['pg/text@1']['output'];
+      readonly comprobante: CodecTypes['pg/bytea@1']['output'] | null;
+      readonly comprobanteTipo: CodecTypes['pg/text@1']['output'] | null;
       readonly correo: CodecTypes['pg/text@1']['output'];
       readonly creadoEn: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly estado: 'pendiente' | 'pagado' | 'entregado' | 'cancelado';
       readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly metodoPago: 'efectivo' | 'tilopay' | 'transferencia' | 'sinpe';
       readonly nombre: CodecTypes['pg/text@1']['output'];
-      readonly referenciaTilopay: CodecTypes['pg/text@1']['output'];
+      readonly referenciaSinpe: CodecTypes['pg/text@1']['output'] | null;
+      readonly referenciaTilopay: CodecTypes['pg/text@1']['output'] | null;
       readonly telefono: CodecTypes['pg/text@1']['output'];
       readonly total: CodecTypes['pg/numeric@1']['output'];
     };
@@ -440,12 +444,16 @@ export type FieldInputTypes = {
     readonly Pedido: {
       readonly actualizadoEn: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly apellidos: CodecTypes['pg/text@1']['input'];
+      readonly comprobante: CodecTypes['pg/bytea@1']['input'] | null;
+      readonly comprobanteTipo: CodecTypes['pg/text@1']['input'] | null;
       readonly correo: CodecTypes['pg/text@1']['input'];
       readonly creadoEn: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly estado: 'pendiente' | 'pagado' | 'entregado' | 'cancelado';
       readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly metodoPago: 'efectivo' | 'tilopay' | 'transferencia' | 'sinpe';
       readonly nombre: CodecTypes['pg/text@1']['input'];
-      readonly referenciaTilopay: CodecTypes['pg/text@1']['input'];
+      readonly referenciaSinpe: CodecTypes['pg/text@1']['input'] | null;
+      readonly referenciaTilopay: CodecTypes['pg/text@1']['input'] | null;
       readonly telefono: CodecTypes['pg/text@1']['input'];
       readonly total: CodecTypes['pg/numeric@1']['input'];
     };
@@ -569,12 +577,16 @@ export type StorageColumnTypes = {
     readonly pedido: {
       readonly actualizado_en: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly apellidos: CodecTypes['pg/text@1']['output'];
+      readonly comprobante: CodecTypes['pg/bytea@1']['output'] | null;
+      readonly comprobante_tipo: CodecTypes['pg/text@1']['output'] | null;
       readonly correo: CodecTypes['pg/text@1']['output'];
       readonly creado_en: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly estado: 'pendiente' | 'pagado' | 'entregado' | 'cancelado';
       readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly metodo_pago: 'efectivo' | 'tilopay' | 'transferencia' | 'sinpe';
       readonly nombre: CodecTypes['pg/text@1']['output'];
-      readonly referencia_tilopay: CodecTypes['pg/text@1']['output'];
+      readonly referencia_sinpe: CodecTypes['pg/text@1']['output'] | null;
+      readonly referencia_tilopay: CodecTypes['pg/text@1']['output'] | null;
       readonly telefono: CodecTypes['pg/text@1']['output'];
       readonly total: CodecTypes['pg/numeric@1']['output'];
     };
@@ -698,12 +710,16 @@ export type StorageColumnInputTypes = {
     readonly pedido: {
       readonly actualizado_en: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly apellidos: CodecTypes['pg/text@1']['input'];
+      readonly comprobante: CodecTypes['pg/bytea@1']['input'] | null;
+      readonly comprobante_tipo: CodecTypes['pg/text@1']['input'] | null;
       readonly correo: CodecTypes['pg/text@1']['input'];
       readonly creado_en: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly estado: 'pendiente' | 'pagado' | 'entregado' | 'cancelado';
       readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly metodo_pago: 'efectivo' | 'tilopay' | 'transferencia' | 'sinpe';
       readonly nombre: CodecTypes['pg/text@1']['input'];
-      readonly referencia_tilopay: CodecTypes['pg/text@1']['input'];
+      readonly referencia_sinpe: CodecTypes['pg/text@1']['input'] | null;
+      readonly referencia_tilopay: CodecTypes['pg/text@1']['input'] | null;
       readonly telefono: CodecTypes['pg/text@1']['input'];
       readonly total: CodecTypes['pg/numeric@1']['input'];
     };
@@ -843,12 +859,16 @@ export namespace Models {
   export type public_Pedido = {
     actualizadoEn: CodecTypes['pg/timestamptz-string@1']['output'];
     apellidos: CodecTypes['pg/text@1']['output'];
+    comprobante: CodecTypes['pg/bytea@1']['output'] | null;
+    comprobanteTipo: CodecTypes['pg/text@1']['output'] | null;
     correo: CodecTypes['pg/text@1']['output'];
     creadoEn: CodecTypes['pg/timestamptz-string@1']['output'];
     estado: 'pendiente' | 'pagado' | 'entregado' | 'cancelado';
     id: CodecTypes['pg/int4@1']['output'];
+    metodoPago: 'efectivo' | 'tilopay' | 'transferencia' | 'sinpe';
     nombre: CodecTypes['pg/text@1']['output'];
-    referenciaTilopay: CodecTypes['pg/text@1']['output'];
+    referenciaSinpe: CodecTypes['pg/text@1']['output'] | null;
+    referenciaTilopay: CodecTypes['pg/text@1']['output'] | null;
     telefono: CodecTypes['pg/text@1']['output'];
     total: CodecTypes['pg/numeric@1']['output'];
     readonly [RelationKeys]?: never;
@@ -1608,6 +1628,18 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly comprobante: {
+                  readonly dataType: 'pg/bytea';
+                  readonly codecId: 'pg/bytea@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly comprobante_tipo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly correo: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1641,16 +1673,32 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly metodo_pago: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'tilopay'>;
+                  };
+                  readonly many: false;
+                };
                 readonly nombre: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly referencia_sinpe: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly referencia_tilopay: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly telefono: {
@@ -2557,6 +2605,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly comprobante: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bytea@1' };
+              };
+              readonly comprobanteTipo: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly correo: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2576,12 +2632,20 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly metodoPago: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly nombre: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly referenciaSinpe: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly referenciaTilopay: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly telefono: {
@@ -2600,11 +2664,15 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly actualizadoEn: { readonly column: 'actualizado_en' };
                 readonly apellidos: { readonly column: 'apellidos' };
+                readonly comprobante: { readonly column: 'comprobante' };
+                readonly comprobanteTipo: { readonly column: 'comprobante_tipo' };
                 readonly correo: { readonly column: 'correo' };
                 readonly creadoEn: { readonly column: 'creado_en' };
                 readonly estado: { readonly column: 'estado' };
                 readonly id: { readonly column: 'id' };
+                readonly metodoPago: { readonly column: 'metodo_pago' };
                 readonly nombre: { readonly column: 'nombre' };
+                readonly referenciaSinpe: { readonly column: 'referencia_sinpe' };
                 readonly referenciaTilopay: { readonly column: 'referencia_tilopay' };
                 readonly telefono: { readonly column: 'telefono' };
                 readonly total: { readonly column: 'total' };

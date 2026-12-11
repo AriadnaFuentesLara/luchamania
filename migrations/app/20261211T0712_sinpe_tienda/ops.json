@@ -1,0 +1,381 @@
+[
+  {
+    "id": "column.public.pedido.comprobante",
+    "label": "Add column \"comprobante\" to \"pedido\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "comprobante",
+        "table": "pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"comprobante\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "pedido",
+          "comprobante"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"comprobante\"",
+        "sql": "ALTER TABLE \"public\".\"pedido\" ADD COLUMN \"comprobante\" bytea"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"comprobante\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "pedido",
+          "comprobante"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.pedido.comprobante_tipo",
+    "label": "Add column \"comprobante_tipo\" to \"pedido\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "comprobante_tipo",
+        "table": "pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"comprobante_tipo\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "pedido",
+          "comprobante_tipo"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"comprobante_tipo\"",
+        "sql": "ALTER TABLE \"public\".\"pedido\" ADD COLUMN \"comprobante_tipo\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"comprobante_tipo\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "pedido",
+          "comprobante_tipo"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.pedido.metodo_pago",
+    "label": "Add column \"metodo_pago\" to \"pedido\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "metodo_pago",
+        "table": "pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"metodo_pago\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "pedido",
+          "metodo_pago"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"metodo_pago\"",
+        "sql": "ALTER TABLE \"public\".\"pedido\" ADD COLUMN \"metodo_pago\" text DEFAULT 'tilopay' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"metodo_pago\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "pedido",
+          "metodo_pago"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.pedido.referencia_sinpe",
+    "label": "Add column \"referencia_sinpe\" to \"pedido\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "referencia_sinpe",
+        "table": "pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"referencia_sinpe\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "pedido",
+          "referencia_sinpe"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"referencia_sinpe\"",
+        "sql": "ALTER TABLE \"public\".\"pedido\" ADD COLUMN \"referencia_sinpe\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"referencia_sinpe\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "pedido",
+          "referencia_sinpe"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.dropNotNull.pedido.referencia_tilopay",
+    "label": "Drop NOT NULL on \"pedido\".\"referencia_tilopay\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "referencia_tilopay",
+        "table": "pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"referencia_tilopay\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "pedido",
+          "referencia_tilopay"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop NOT NULL on \"referencia_tilopay\"",
+        "sql": "ALTER TABLE \"public\".\"pedido\" ALTER COLUMN \"referencia_tilopay\" DROP NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"referencia_tilopay\" is nullable",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "pedido",
+          "referencia_tilopay",
+          "YES"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.pedido.pedido_metodo_pago_check_f9caab52",
+    "label": "Add check constraint \"pedido_metodo_pago_check_f9caab52\" on \"pedido\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "pedido_metodo_pago_check_f9caab52",
+        "table": "pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"pedido_metodo_pago_check_f9caab52\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pedido_metodo_pago_check_f9caab52",
+          "public",
+          "\"public\".\"pedido\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"pedido_metodo_pago_check_f9caab52\"",
+        "sql": "ALTER TABLE \"public\".\"pedido\" ADD CONSTRAINT \"pedido_metodo_pago_check_f9caab52\" CHECK (\"metodo_pago\" IN ('efectivo', 'tilopay', 'transferencia', 'sinpe'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"pedido_metodo_pago_check_f9caab52\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pedido_metodo_pago_check_f9caab52",
+          "public",
+          "\"public\".\"pedido\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.pedido.pedido_metodo_tienda_91dfd196",
+    "label": "Add check constraint \"pedido_metodo_tienda_91dfd196\" on \"pedido\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "pedido_metodo_tienda_91dfd196",
+        "table": "pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"pedido_metodo_tienda_91dfd196\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pedido_metodo_tienda_91dfd196",
+          "public",
+          "\"public\".\"pedido\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"pedido_metodo_tienda_91dfd196\"",
+        "sql": "ALTER TABLE \"public\".\"pedido\" ADD CONSTRAINT \"pedido_metodo_tienda_91dfd196\" CHECK (metodo_pago IN ('tilopay', 'sinpe'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"pedido_metodo_tienda_91dfd196\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pedido_metodo_tienda_91dfd196",
+          "public",
+          "\"public\".\"pedido\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.pedido.pedido_sinpe_con_comprobante_e8860d74",
+    "label": "Add check constraint \"pedido_sinpe_con_comprobante_e8860d74\" on \"pedido\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "pedido_sinpe_con_comprobante_e8860d74",
+        "table": "pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"pedido_sinpe_con_comprobante_e8860d74\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pedido_sinpe_con_comprobante_e8860d74",
+          "public",
+          "\"public\".\"pedido\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"pedido_sinpe_con_comprobante_e8860d74\"",
+        "sql": "ALTER TABLE \"public\".\"pedido\" ADD CONSTRAINT \"pedido_sinpe_con_comprobante_e8860d74\" CHECK (metodo_pago <> 'sinpe' OR (comprobante IS NOT NULL AND comprobante_tipo IN ('image/jpeg', 'image/png', 'image/webp')))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"pedido_sinpe_con_comprobante_e8860d74\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pedido_sinpe_con_comprobante_e8860d74",
+          "public",
+          "\"public\".\"pedido\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.pedido.pedido_tilopay_con_orden_008c8a51",
+    "label": "Add check constraint \"pedido_tilopay_con_orden_008c8a51\" on \"pedido\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "pedido_tilopay_con_orden_008c8a51",
+        "table": "pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"pedido_tilopay_con_orden_008c8a51\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pedido_tilopay_con_orden_008c8a51",
+          "public",
+          "\"public\".\"pedido\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"pedido_tilopay_con_orden_008c8a51\"",
+        "sql": "ALTER TABLE \"public\".\"pedido\" ADD CONSTRAINT \"pedido_tilopay_con_orden_008c8a51\" CHECK (metodo_pago <> 'tilopay' OR referencia_tilopay IS NOT NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"pedido_tilopay_con_orden_008c8a51\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pedido_tilopay_con_orden_008c8a51",
+          "public",
+          "\"public\".\"pedido\""
+        ]
+      }
+    ]
+  }
+]

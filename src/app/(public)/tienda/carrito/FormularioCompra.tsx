@@ -1,16 +1,28 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import { Campo, claseEntrada, ErrorGeneral } from '@/components/admin/Campo';
 import { colones } from '@/lib/formato';
 import type { EstadoFormulario } from '@/lib/formularios';
 import { comprar } from '../acciones';
 
+const PESO_MAXIMO = 2 * 1024 * 1024; // igual que PESO_MAXIMO_COMPROBANTE en src/lib/tienda.ts
+
 // total solo se MUESTRA: el monto que se cobra lo calcula el servidor con los precios de la base.
-export function FormularioCompra({ total }: { total: number }) {
+// sinpe es null cuando SINPE_NUMERO o SINPE_TITULAR no están en el .env: entonces solo se ofrece tarjeta.
+export function FormularioCompra({ total, sinpe }: { total: number; sinpe: { numero: string; titular: string } | null }) {
   const [estado, enviar, pendiente] = useActionState<EstadoFormulario, FormData>(comprar, undefined);
   const valor = (campo: string) => estado?.valores?.[campo] ?? '';
   const error = estado?.errores ?? {};
+  // Los radios usan defaultChecked (no checked): después de enviar, React limpia el formulario
+  // y lo deja en defaultChecked, que así coincide con el método que la persona eligió.
+  const [metodo, setMetodo] = useState(sinpe && valor('metodoPago') === 'sinpe' ? 'sinpe' : 'tilopay');
+
+  // Aviso inmediato si la foto pesa mucho (el servidor lo vuelve a revisar).
+  function revisarArchivo(evento: React.ChangeEvent<HTMLInputElement>) {
+    const archivo = evento.target.files?.[0];
+    evento.target.setCustomValidity(archivo && archivo.size > PESO_MAXIMO ? 'La imagen pesa más de 2 MB.' : '');
+  }
 
   return (
     <form action={enviar} className="space-y-5 rounded-2xl border border-borde bg-superficie p-6 sm:p-8">
@@ -36,14 +48,59 @@ export function FormularioCompra({ total }: { total: number }) {
         <input id="telefono" name="telefono" type="tel" required maxLength={9} autoComplete="tel" defaultValue={valor('telefono')} className={claseEntrada} />
       </Campo>
 
+      <fieldset className="space-y-3">
+        <legend className="mb-2 font-bold">Forma de pago</legend>
+        <label className="flex items-center gap-3">
+          <input type="radio" name="metodoPago" value="tilopay" defaultChecked={metodo === 'tilopay'} onChange={() => setMetodo('tilopay')} className="h-5 w-5 accent-yellow-400" />
+          Tarjeta (página segura de Tilopay)
+        </label>
+        {sinpe && (
+          <label className="flex items-center gap-3">
+            <input type="radio" name="metodoPago" value="sinpe" defaultChecked={metodo === 'sinpe'} onChange={() => setMetodo('sinpe')} className="h-5 w-5 accent-yellow-400" />
+            SINPE Móvil
+          </label>
+        )}
+        {error.metodoPago && <p className="text-xs font-semibold text-red-700">{error.metodoPago}</p>}
+      </fieldset>
+
+      {sinpe && metodo === 'sinpe' && (
+        <div className="space-y-4 rounded-xl border-2 border-marca bg-fondo p-5">
+          <div>
+            <p className="text-sm text-suave">Haga un SINPE Móvil por</p>
+            <p className="font-display text-3xl font-bold">{colones(total)}</p>
+            <p className="mt-2 text-sm text-suave">al número</p>
+            <p className="font-display text-3xl font-bold tabular-nums">{sinpe.numero}</p>
+            <p className="text-sm">a nombre de {sinpe.titular}</p>
+            <p className="mt-2 text-sm text-suave">En la descripción del SINPE escriba su nombre.</p>
+          </div>
+          <Campo etiqueta="Captura del comprobante" nombre="comprobante" obligatorio error={error.comprobante} ayuda="Foto JPG, PNG o WebP de hasta 2 MB">
+            <input
+              id="comprobante"
+              name="comprobante"
+              type="file"
+              required
+              accept="image/jpeg,image/png,image/webp"
+              onChange={revisarArchivo}
+              className={claseEntrada}
+            />
+          </Campo>
+          <Campo etiqueta="Número de comprobante" nombre="referenciaSinpe" error={error.referenciaSinpe} ayuda="Opcional. Ayuda a encontrar el pago más rápido">
+            <input id="referenciaSinpe" name="referenciaSinpe" inputMode="numeric" maxLength={30} defaultValue={valor('referenciaSinpe')} className={claseEntrada} />
+          </Campo>
+          <p className="text-xs text-suave">
+            Su pedido queda pendiente hasta que el personal confirme que el dinero llegó. Después le avisamos para retirarlo.
+          </p>
+        </div>
+      )}
+
       <div>
         <label className="flex items-start gap-3 text-sm">
           <input type="checkbox" name="consentimientoDatos" required className="mt-0.5 h-5 w-5 accent-yellow-400" />
           <span>
             Autorizo el uso de mis datos personales para gestionar mi compra (Ley 8968).
             <span className="mt-1 block text-xs text-suave">
-              Responsable: Luchamanía Costa Rica. Los datos se usan solo para el cobro y la entrega del pedido, y solo se comparten
-              con Tilopay para procesar el pago. Puede pedir verlos, corregirlos o eliminarlos en el gimnasio.
+              Responsable: Luchamanía Costa Rica. Los datos y el comprobante de SINPE se usan solo para el cobro y la entrega del
+              pedido. Si paga con tarjeta, se comparten con Tilopay para procesar el pago. Puede pedir verlos, corregirlos o eliminarlos en el gimnasio.
             </span>
           </span>
         </label>
@@ -60,11 +117,14 @@ export function FormularioCompra({ total }: { total: number }) {
           disabled={pendiente}
           className="rounded-lg bg-marca px-6 py-3 font-bold uppercase tracking-wide transition-colors hover:bg-marca-oscuro disabled:opacity-60"
         >
-          {pendiente ? 'Un momento...' : 'Pagar →'}
+          {pendiente ? 'Un momento...' : metodo === 'sinpe' ? 'Enviar comprobante →' : 'Pagar →'}
         </button>
       </div>
       <p className="text-xs text-suave">
-        El pago se hace en la página segura de Tilopay, con tarjeta o SINPE Móvil. El pedido se retira en Luchamanía.
+        {metodo === 'sinpe'
+          ? 'El personal revisa que el SINPE haya llegado antes de preparar su pedido.'
+          : 'El pago con tarjeta se hace en la página segura de Tilopay.'}{' '}
+        El pedido se retira en Luchamanía.
       </p>
     </form>
   );
