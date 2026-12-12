@@ -22,4 +22,4 @@ export function BotonEnlace({ href, variante = 'primario', children }: Props) {
       {children}
     </Link>
   );
-}4
+}

@@ -21,6 +21,8 @@ export const metadata: Metadata = {
     locale: "es_CR",
     type: "website",
   },
+    // Código de Google Search Console (paso 7C). Si la variable no existe, no se agrega nada.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
 };
 
 export default function RootLayout({

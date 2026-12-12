@@ -12,6 +12,13 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+        // Archivos generados por Prisma y skills para asistentes de IA: no los escribimos nosotros.
+    "src/prisma/contract.d.ts",
+    "migrations/**",
+    ".agents/**",
+    ".claude/**",
+    ".cursor/**",
+    ".devin/**",
   ]),
 ]);
 

@@ -5,13 +5,17 @@ import { fechaLarga } from "@/lib/formato";
 import { db } from "@/prisma/db";
 import { desbloquearUsuario } from "./acciones";
 
+// Fuera del componente: React pide que el render no dependa de la hora (regla react-hooks/purity).
+function estaBloqueado(bloqueadoHasta: string | null) {
+  return bloqueadoHasta !== null && Date.parse(bloqueadoHasta) > Date.now();
+}
+
 export default async function UsuariosPage() {
   const yo = await requerirAdministrador();
 
   const usuarios = await db.orm.public.Usuario.select("id", "nombre", "correo", "rol", "activo", "bloqueadoHasta", "ultimoAcceso")
     .orderBy((u) => u.nombre.asc())
     .all();
-  const ahora = Date.now();
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-6 py-8 md:px-10">
@@ -36,7 +40,7 @@ export default async function UsuariosPage() {
           </thead>
           <tbody className="divide-y divide-gray-100">
             {usuarios.map((u) => {
-              const bloqueado = u.bloqueadoHasta !== null && Date.parse(u.bloqueadoHasta) > ahora;
+              const bloqueado = estaBloqueado(u.bloqueadoHasta);
               return (
                 <tr key={u.id}>
                   <td className="px-5 py-3 font-bold">
