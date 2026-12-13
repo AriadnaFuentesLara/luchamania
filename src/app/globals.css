@@ -11,3 +11,47 @@
   --font-sans: var(--font-inter);
   --font-display: var(--font-oswald);
 }
+
+/* ===== Animaciones del sitio público ===== */
+
+/* La cinta negra se desliza sin parar hacia la izquierda */
+@keyframes deslizar {
+  to { transform: translateX(-50%); }
+}
+.cinta-movil {
+  animation: deslizar 40s linear infinite;
+}
+
+/* El cinturón de campeonato gira sobre su eje vertical (3D) */
+@keyframes girar {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
+}
+.cinturon-giro {
+  animation: girar 9s linear infinite;
+}
+.cinturon:hover .cinturon-giro {
+  animation-play-state: paused; /* se detiene al pasar el mouse */
+}
+
+/* Las secciones aparecen suavemente al bajar con el scroll.
+   Solo en navegadores que lo soportan; en los demás se ven normal, sin animación. */
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(2.5rem); }
+}
+@supports (animation-timeline: view()) {
+  .aparecer {
+    animation: aparecer linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+  }
+}
+
+/* Si la persona pidió "reducir movimiento" en su sistema, no se anima nada */
+@media (prefers-reduced-motion: reduce) {
+  .cinta-movil,
+  .cinturon-giro,
+  .aparecer {
+    animation: none;
+  }
+}

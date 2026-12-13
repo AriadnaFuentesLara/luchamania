@@ -15,7 +15,7 @@ type Props = {
 
 export default function TarjetaPrograma(p: Props) {
   return (
-    <article className="flex flex-col rounded-2xl border-2 border-tinta bg-superficie p-6">
+      <article className="flex flex-col rounded-2xl border-2 border-tinta bg-superficie p-6 transition duration-300 hover:-translate-y-1 hover:shadow-[6px_6px_0_var(--color-tinta)]">
       <p className="text-xs font-bold uppercase tracking-wider text-suave">{p.disciplina}</p>
       <h3 className="mt-1 font-display text-2xl font-bold uppercase">{p.nombre}</h3>
       {p.publicoMeta && <p className="mt-2 text-sm text-suave">{p.publicoMeta}</p>}

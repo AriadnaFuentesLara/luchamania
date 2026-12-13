@@ -2,6 +2,10 @@ import Link from "next/link";
 import TarjetaEvento from "@/components/sitio/TarjetaEvento";
 import TarjetaPrograma from "@/components/sitio/TarjetaPrograma";
 import { programasPublicos, proximosEventos } from "@/lib/sitio";
+import Cinturon from "@/components/sitio/Cinturon";
+import TarjetaLuchador from "@/components/sitio/TarjetaLuchador";
+import { luchadores } from "@/lib/luchadores";
+
 
 // Los datos salen de la base en cada visita: lo que el personal cambia en el panel se ve de inmediato.
 export const dynamic = "force-dynamic";
@@ -14,7 +18,7 @@ export default async function Inicio() {
       <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[3fr_2fr] md:items-center">
         <div>
           <h1 className="font-display text-6xl font-bold uppercase leading-none sm:text-7xl">
-            Súbase al <span className="mt-2 inline-block bg-marca px-3">ring</span>
+              Súbase al <span className="mt-2 inline-block bg-marca px-3 transition-transform duration-300 hover:-rotate-3 hover:scale-110">ring</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg text-suave">
             Lucha olímpica, artes marciales mixtas y deportes de contacto en Sabana, San José. Desde 1990 formamos atletas
@@ -29,8 +33,9 @@ export default async function Inicio() {
             </Link>
           </div>
         </div>
-        <div className="rounded-2xl bg-tinta p-8 text-white">
-          <p className="font-display text-5xl font-bold text-marca">1960</p>
+          <div className="rounded-2xl bg-tinta p-8 text-white">
+          <Cinturon />
+          <p className="mt-6 font-display text-5xl font-bold text-marca">1960</p>
           <p className="mt-2 text-sm text-gray-300">La lucha libre llega a Costa Rica, con Víctor Hugo Ramírez como su gran figura.</p>
           <p className="mt-6 font-display text-5xl font-bold text-marca">1990</p>
           <p className="mt-2 text-sm text-gray-300">Víctor Hugo Ramírez funda Luchamanía.</p>
@@ -40,7 +45,17 @@ export default async function Inicio() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 sm:px-6" aria-labelledby="titulo-programas">
+      <section className="aparecer mx-auto mb-16 max-w-6xl px-4 sm:px-6" aria-labelledby="titulo-luchadores">
+        <h2 id="titulo-luchadores" className="font-display text-4xl font-bold uppercase">Nuestros luchadores</h2>
+        <p className="mt-2 text-suave">Toque una tarjeta para conocer más.</p>
+        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {luchadores.map((l) => (
+            <TarjetaLuchador key={l.apodo} luchador={l} />
+          ))}
+        </div>
+      </section>
+
+      <section className="aparecer mx-auto max-w-6xl px-4 sm:px-6" aria-labelledby="titulo-programas">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 id="titulo-programas" className="font-display text-4xl font-bold uppercase">Nuestros programas</h2>
           <Link href="/disciplinas" className="text-sm font-bold underline underline-offset-4">Ver todas las disciplinas</Link>
@@ -65,7 +80,7 @@ export default async function Inicio() {
         )}
       </section>
 
-      <section className="mx-auto mt-16 max-w-6xl px-4 sm:px-6" aria-labelledby="titulo-eventos">
+      <section className="aparecer mx-auto mt-16 max-w-6xl px-4 sm:px-6" aria-labelledby="titulo-eventos">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 id="titulo-eventos" className="font-display text-4xl font-bold uppercase">Próximos eventos</h2>
           <Link href="/eventos" className="text-sm font-bold underline underline-offset-4">Ver todos los eventos</Link>
