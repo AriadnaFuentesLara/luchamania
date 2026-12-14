@@ -13,24 +13,24 @@ export type Luchador = {
 
 export const luchadores: Luchador[] = [
   {
-    nombre: "Nombre Apellido",
-    apodo: "El Apodo",
-    foto: null,
+    nombre: "Raúl Rodríguez",
+    apodo: "Kaiser",
+    foto: "/luchadores/luchador1.jpg",
     disciplina: "Lucha libre",
     dato: "Entrena con nosotros desde 2015",
   },
   {
-    nombre: "Nombre Apellido",
-    apodo: "La Apodo",
-    foto: null,
-    disciplina: "Lucha olímpica",
-    dato: "Le encantan las llaves de sumisión",
+    nombre: "Randy Lara",
+    apodo: "Látigo",
+    foto: "/luchadores/luchador2.jpg",
+    disciplina: "Lucha libre",
+    dato: "Le encantan las llaves y los vuelos",
   },
   {
-    nombre: "Nombre Apellido",
-    apodo: "Otro Apodo",
-    foto: null,
-    disciplina: "Artes marciales mixtas",
-    dato: "Instructor de la escuela",
+    nombre: "Carlos Mendoza",
+    apodo: "El Destructor",
+    foto: "/luchadores/luchador3.jpg",
+    disciplina: "Lucha libre",
+    dato: "Pelea con ágilidad y fuerza",
   },
 ];
